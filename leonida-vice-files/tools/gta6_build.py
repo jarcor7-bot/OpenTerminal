@@ -2,13 +2,15 @@
 
 Usage:
   python3 -I tools/gta6_extract.py gfinity.txt biglead.txt raw.json
-  python3 -I tools/gta6_build.py raw.json missions.txt js/gta6-data.js
+  python3 -I tools/gta6_sources.py powerpyx-pages/ puntos.json raw2.json
+  python3 -I tools/gta6_build.py raw.json missions.txt raw2.json js/gta6-data.js
 
 Sources (all cached as plain text first; see README "GTA 6 data"):
   - Gfinity: "GTA 6: All Collectible Cards Guide" (17 card sets, 456 cards)
              "GTA 6 Complete Mission List and Story Recap" (mission names + chapters only)
   - The Big Lead: "GTA 6 collectibles guide" (region-by-region finds)
   - GTADB collectibles overview: totals and 100% thresholds only (facts, no entries copied)
+  - PowerPyx GTA 6 Wiki and the GTA VI Landmarks Data (CC BY 4.0): see tools/gta6_more.py
 
 Entries that the sources do not list are added as numbered "Unlisted" slots so every
 category adds up to its in-game total and can still be ticked off.
@@ -20,6 +22,9 @@ spec = importlib.util.spec_from_file_location("gx", os.path.join(here, "gta6_ext
 gx = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gx)
 area_of, slug = gx.area_of, gx.slug
+spec2 = importlib.util.spec_from_file_location("gm", os.path.join(here, "gta6_more.py"))
+gm = importlib.util.module_from_spec(spec2)
+spec2.loader.exec_module(gm)
 
 SRC = {
     "gfinity_cards": "Gfinity · GTA 6: All Collectible Cards Guide",
@@ -192,106 +197,169 @@ def build_missions(path):
             break
     return items
 
-def main(raw_path, missions_path, out_path):
+def main(raw_path, missions_path, raw2_path, out_path):
     raw = json.load(open(raw_path, encoding="utf8"))
     cards, card_sets = build_cards(raw)
     finds = build_finds(raw)
     missions = build_missions(missions_path)
+    mx = gm.Ctx(json.load(open(raw2_path, encoding="utf8")), gx, fix_text, unlisted)
 
-    flamingos = finds_items("flamingo", finds["flamingo"], name_fn=lambda f, i: f"Cocaine Flamingo · {f['area'] or 'Leonida'}")
-    flamingos += unlisted("flamingo", "Cocaine Flamingo", len(flamingos) + 1, 125)
+    # Los Santos Pounders: PowerPyx lists all 24, the card guides only five.
+    pounders = mx.pounders()
+    if len(pounders) == 24:
+        cards = [c for c in cards if c.get("set") != "Los Santos Pounders"] + pounders
 
-    stunts = [dict(it, set="Stunt Jumps") for it in finds_items("stunt", finds["stunt"], name_fn=lambda f, i: f"Stunt Jump · {f['area'] or 'Leonida'}")]
-    stunts += unlisted("stunt-jump", "Stunt Jump", len(stunts) + 1, 130, {"set": "Stunt Jumps"})
-    stunts += unlisted("under-bridge", "Under the Bridge", 1, 202, {"set": "Under the Bridge"})
-    stunts += unlisted("knife-flight", "Knife Flight", 1, 40, {"set": "Knife Flights"})
-    stunts += unlisted("base-jump", "BASE Jump", 1, 25, {"set": "BASE Jumps"})
+    weapons = mx.weapons()
+    robberies = mx.robberies()
+    stunts = mx.stunts_sports()
+    activities = mx.activities()
+    side = mx.side_missions()
+    challenges = mx.challenges()
+    styles = mx.styles()
+    wainks = mx.waink()
+    flamingos = mx.flamingos()
+    underwater = mx.underwater()
+    reading = mx.reading()
+    meditations = mx.meditations()
+    posters = mx.playlists()
+    vehicles = mx.vehicles()
+    animals = mx.animals()
+    street = mx.street_art()
+    meteorites = mx.meteorites()
+    atlas = mx.atlas()
 
-    wainks = finds_items("waink", finds["waink"])
-    wainks += unlisted("waink", "WAiNK location scan", len(wainks) + 1, 100)
-
-    meteorites = finds_items("meteorite", finds["meteorite"], name_fn=lambda f, i: f"{f['label'] if 'chunk' in f['label'].lower() or 'shard' in f['label'].lower() else 'Meteorite'} · {f['area'] or 'Leonida'}")
-
-    underwater = [dict(it, set="Underwater discoveries") for it in finds_items("underwater", finds["underwater"], name_fn=lambda f, i: f["label"])]
-    underwater += unlisted("underwater", "Underwater discovery", len(underwater) + 1, 33, {"set": "Underwater discoveries"})
-    underwater += unlisted("kenton-set", "Kenton's treasure set", 1, 7, {"set": "Kenton's treasure"})
-    underwater += unlisted("doubloon", "Gold Doubloon", 1, 99, {"set": "Gold Doubloons"})
-
-    reading = [dict(it, set="Books, magazines & comics") for it in finds_items("reading", finds["reading"])]
-    reading += unlisted("reading", "Book, magazine or comic", len(reading) + 1, 27, {"set": "Books, magazines & comics"})
-    reading += unlisted("book-swap", "Book Swap", 1, 7, {"set": "Book Swaps"})
-
-    meditations = finds_items("meditation", finds["meditation"], name_fn=lambda f, i: f["label"] if f["label"] != "Meditation Spot" else f"Meditation spot · {f['area'] or 'Leonida'}")
-    meditations += unlisted("meditation", "Meditation spot", len(meditations) + 1, 10)
-
-    posters = unlisted("poster", "Playlist poster", 1, 5)
-
-    extras = []
-    for kind, set_name in [("style", "Styles & tattoos"), ("vehicle", "Standout & Wyman vehicles"), ("hoop", "Basketball hoops"),
-                           ("weapon", "Unique weapons"), ("animal", "Unique animals"), ("other", "Curiosities")]:
-        extras += [dict(it, set=set_name) for it in finds_items("find-" + kind, finds[kind],
-                   name_fn=(lambda f, i: f"Hoop · {f['area'] or 'Leonida'}") if kind == "hoop" else None)]
+    def count(items, set_):
+        return sum(1 for i in items if i.get("set") == set_)
 
     collections = [
         {"id": "missions", "name": "Story missions", "group": "playthrough", "icon": "🎬", "setLabel": "Chapter", "eyebrow": "Your playthrough",
          "blurb": f"{len(missions)} story missions across five chapters. Later chapters stay hidden until you set Story reached.",
          "guideNotes": "Mission names and chapters only, so nothing is spoiled beyond the titles. Counts vary slightly by source and by choices you make; tick what your game shows.",
          "sources": ["gfinity_missions"], "items": missions},
+        {"id": "side-missions", "name": "Side missions", "group": "playthrough", "icon": "🧭", "setLabel": "Contact", "eyebrow": "Your playthrough",
+         "blurb": f"{len(side)} optional missions grouped by who gives them, including every Strangers & Freaks strand.",
+         "guideNotes": "Tagged Strangers & Freaks where the strand counts toward that trophy. Missable and character-only quests are tagged. Each optional task also counts toward the 100 Optional Tasks on the checklist.",
+         "sources": ["powerpyx"], "items": side},
+        {"id": "robberies", "name": "Robberies & tools", "icon": "💰", "setLabel": "Type", "eyebrow": "Your criminal record",
+         "blurb": "103 robberies: 39 Gang Operations, 22 Bank Jobs (8 with vaults), 7 Payday Loans and 35 Smash 'n' Grabs.",
+         "guideNotes": "Bank Jobs and Payday Loans need the Dye Pack Jammer from the Chapter 3 mission Credit Check. Pawn shops open mid Chapter 2 (Coffee Break), jewelry stores mid Chapter 3 (Yasmani's Jewelry Jobs), bank vaults at the end of Chapter 4. Sell what you steal to a fence: narcotics, jewelry and marked bills each have a 100% target.",
+         "sources": ["powerpyx", "landmarks"], "items": robberies},
+        {"id": "weapons", "name": "Weapons", "icon": "🔫", "setLabel": "Type", "eyebrow": "Your arsenal",
+         "blurb": "196 weapons: 53 guns, 9 melee, 4 explosives and 130 unique variants. Any 50 of the 66 standard weapons count for 100%.",
+         "guideNotes": "Holding a standard weapon once is enough: buy it at an Ammu-Nation with Expanded stock, or take it from an enemy. Variants sit in fixed places (often inside Gang Operations) and many are also sold at Ammu-Nations, 1 or 2 per store. Bought and found weapons can be taken back out of any Ammu-Nation weapon locker or your car's trunk.",
+         "sources": ["powerpyx", "landmarks"], "items": weapons},
         {"id": "cards", "name": "Card album", "icon": "🃏", "thumb": "card", "setLabel": "Set", "eyebrow": "Your collection",
          "blurb": "480 trading cards in 18 sets. Colour variants count as separate cards. 100% needs 15 complete sets.",
-         "guideNotes": "Selling a card at a pawn shop does not remove it from your collection progress. Some cards sit in safes: look for the code nearby instead of blowing the safe, which can damage the card. A few are missable when a chapter ends (tagged Missable), so make a manual save before moving the story on. Los Santos Pounders entries marked Unlisted are not in the bundled sources yet.",
-         "sources": ["gfinity_cards", "biglead", "gtadb"], "items": cards, "setTotals": {s["name"]: s["count"] for s in card_sets}},
+         "guideNotes": "Selling a card at a pawn shop does not remove it from your collection progress. Some cards sit in safes: look for the code nearby instead of blowing the safe, which can damage the card. A few are missable when a chapter ends (tagged Missable), so make a manual save before moving the story on.",
+         "sources": ["gfinity_cards", "biglead", "powerpyx", "gtadb"], "items": cards, "setTotals": {s["name"]: s["count"] for s in card_sets}},
+        {"id": "stunts", "name": "Stunts & sports", "icon": "🏁", "setLabel": "Type", "eyebrow": "Your stunt reel",
+         "blurb": f"{len(stunts)} stunts and sports: 397 stunts (130 Stunt Jumps, 202 Under the Bridge, 40 Knife Flights, 25 BASE Jumps), 100 basketball hoops, 42 drone trials, 40 races, 13 race challenges, 7 pool opponents and 4 video games.",
+         "guideNotes": "Any 300 of the 397 stunts count for 100% (250 for Cunning Stunts); Under the Bridges are the quickest. Performing a stunt once is enough; the extra challenge on its map icon isn't needed. Drone trials: beat par on the first two at each site to unlock the third, which only needs finishing.",
+         "sources": ["powerpyx"], "items": stunts},
+        {"id": "activities", "name": "Side activities", "icon": "🎯", "setLabel": "Type", "eyebrow": "Your free time",
+         "blurb": "Shooting range gold medals, golf and mini golf, Bret's 15 Target Decks and Tyrone's Kitty Litter Labs.",
+         "guideNotes": "Buy the $5 Waiver Pass from the clerk at each shooting range first. Bret's hunts are Jason only and need Good or Pristine carcasses. Two of the three mini golf courses count for 100%; the full golf courses don't.",
+         "sources": ["powerpyx"], "items": activities},
+        {"id": "challenges", "name": "Challenges", "icon": "🏅", "setLabel": "Category", "eyebrow": "Your record",
+         "blurb": "80 in-game challenges, 10 in each of 8 categories. Any 70 count for 100%.",
+         "guideNotes": "All challenges are open from the start. You'll finish many naturally, so leave this until late and pick off the easiest leftovers.",
+         "sources": ["powerpyx"], "items": challenges},
         {"id": "flamingos", "name": "Cocaine Flamingos", "icon": "🦩", "eyebrow": "Your collection",
          "blurb": "125 lawn flamingos stuffed with contraband. Destroy 100 for 100%.",
-         "guideNotes": "Spot the beak before shooting. Many are in gardens of houses you can't enter, plus beaches on the outer islands.",
-         "sources": ["biglead", "gtadb"], "items": flamingos},
-        {"id": "stunts", "name": "Stunts", "icon": "🏁", "setLabel": "Type", "eyebrow": "Your collection",
-         "blurb": "397 stunts: 130 Stunt Jumps, 202 Under the Bridge, 40 Knife Flights, 25 BASE Jumps. Any 300 count for 100%.",
-         "guideNotes": "Cunning Stunts uses a separate 250-stunt threshold. A BASE Jump only counts once you finish the ring course after jumping; check the in-game counter after each attempt.",
-         "sources": ["biglead", "gtadb"], "items": stunts},
-        {"id": "waink", "name": "WAiNK scans", "icon": "📷", "eyebrow": "Your collection",
-         "blurb": "Landmarks, sculptures and curiosities you scan with WAiNK. 100 location scans count for 100%.",
-         "guideNotes": "Visiting a spot is not enough: point WAiNK at the subject itself. Unlisted slots are there so you can track all 100.",
-         "sources": ["biglead", "gtadb"], "items": wainks},
+         "guideNotes": "Look for a black and white beak; decorative flamingos have yellow and black ones. Shoot the body and pick up the package to sell to a fence.",
+         "sources": ["powerpyx"], "items": flamingos},
+        {"id": "waink", "name": "WAiNK scans", "icon": "📷", "setLabel": "Type", "eyebrow": "Your collection",
+         "blurb": f"{len(wainks)} scan locations in 5 sets: landmarks, curiosities, sculptures, Peewees billboards and No Flusher tags. Any 100 count for 100%.",
+         "guideNotes": "Walk up on foot: the scan prompt only appears out of a vehicle. Point WAiNK at the subject itself.",
+         "sources": ["powerpyx"], "items": wainks},
+        {"id": "styles", "name": "Styles & watches", "icon": "⌚", "setLabel": "Type", "eyebrow": "Your wardrobe",
+         "blurb": "79 discoverable styles: 13 of Jason's and 15 of Lucia's magazine styles, 17 magazine tattoos and 34 luxury watches. Any 70 count for 100%.",
+         "guideNotes": "Magazines are scanned with WAiNK. Luxury watches are picked up and often sit inside Gang Operations or safes.",
+         "sources": ["powerpyx"], "items": styles},
         {"id": "underwater", "name": "Underwater & treasure", "icon": "🤿", "setLabel": "Type", "eyebrow": "Your collection",
          "blurb": "33 underwater discoveries, Kenton's 7 treasure sets and 99 Gold Doubloons.",
-         "guideNotes": "Kenton's questline starts after the mission Island Dreams. The 100% checklist asks for 5 of the 7 treasure sets but all 33 underwater discoveries. Doubloons need diving gear and a metal detector.",
-         "sources": ["biglead", "gtadb"], "items": underwater},
-        {"id": "meteorites", "name": "Meteorites", "icon": "☄️", "eyebrow": "Your collection",
-         "blurb": "Meteorite chunks and shards. The total isn't confirmed and there's no separate 100% quota.",
-         "guideNotes": "They glow at night, so islands are easiest after dark. Use your scanner in caves and underwater.",
-         "sources": ["biglead", "gtadb"], "items": meteorites},
+         "guideNotes": "Kenton's questline starts after the mission Island Dreams. The 100% checklist asks for 5 of the 7 treasure sets but all 33 underwater discoveries. Bring scuba gear and a metal detector.",
+         "sources": ["powerpyx", "gtadb"], "items": underwater},
         {"id": "reading", "name": "Reading & Book Swaps", "icon": "📚", "setLabel": "Type", "eyebrow": "Your collection",
          "blurb": "27 books, magazines and comics plus 7 Book Swaps. 30 of the 34 count for 100%.",
-         "sources": ["biglead", "gtadb"], "items": reading},
+         "sources": ["powerpyx"], "items": reading},
         {"id": "meditations", "name": "Meditations", "icon": "🧘", "eyebrow": "Your collection",
-         "blurb": "10 meditation spots with 18 possible completions. 100% needs 15 completions.",
-         "sources": ["biglead", "gtadb"], "items": meditations},
-        {"id": "posters", "name": "Playlist posters", "icon": "🎵", "eyebrow": "Your collection",
+         "blurb": "18 meditations at 10 spots: meditate as both Jason and Lucia at most spots. 15 count for 100%.",
+         "guideNotes": "Call your partner and go together. The tenth spot only appears after all the others.",
+         "sources": ["powerpyx"], "items": meditations},
+        {"id": "posters", "name": "Unique playlists", "icon": "🎵", "setLabel": "Playlist", "eyebrow": "Your collection",
          "blurb": "5 posters unlock 2 unique playlists. Unlock both for 100%.",
-         "sources": ["gtadb"], "items": posters},
-        {"id": "extras", "name": "Other finds", "icon": "✨", "setLabel": "Type", "eyebrow": "Your collection",
-         "blurb": "Styles, tattoos, standout and Wyman vehicles, hoops, unique weapons and curiosities. Not part of 100%.",
-         "sources": ["biglead"], "items": extras},
+         "sources": ["powerpyx"], "items": posters},
+        {"id": "vehicles", "name": "Vehicle scans", "icon": "🚗", "setLabel": "Class", "eyebrow": "Your garage",
+         "blurb": "277 base model vehicles. Scan any 200 with WAiNK (or drive them once) for 100%.",
+         "guideNotes": "Each region has its own traffic: supercars around the Ocean Beach hotels, vans and trucks in Port Gellhorn. Scan boats and aircraft too. The 280 standout vehicles don't count; they're in the Location atlas.",
+         "sources": ["powerpyx"], "items": vehicles},
+        {"id": "animals", "name": "Animals", "icon": "🦅", "setLabel": "Type", "eyebrow": "Your field notes",
+         "blurb": "255 animals. Study any 100 through the binoculars for 100%; every cat and dog breed counts.",
+         "guideNotes": "Zoom in with the binoculars and hold to study. Fish count when you swim near them. The 23 Other animals aren't named in the bundled guide yet.",
+         "sources": ["powerpyx"], "items": animals},
+        {"id": "street-art", "name": "Street art", "icon": "🎨", "setLabel": "Type", "eyebrow": "Your collection",
+         "blurb": "Ahol's Geographies of Trash scans and 1010 murals. Not part of 100%.",
+         "sources": ["powerpyx"], "items": street},
+        {"id": "meteorites", "name": "Meteorites", "icon": "☄️", "eyebrow": "Your collection",
+         "blurb": f"{len(meteorites)} meteorite fragments placed on the community map. The in-game total isn't confirmed and there's no 100% quota.",
+         "guideNotes": "They glow at night, so islands are easiest after dark. Use your scanner in caves and underwater.",
+         "sources": ["landmarks"], "items": meteorites},
+        {"id": "atlas", "name": "Location atlas", "group": "reference", "icon": "🗺️", "setLabel": "Category", "eyebrow": "Leonida",
+         "blurb": f"{len(atlas):,} places across Leonida: shops, services, robbery targets, loot, stunts, activities, standout vehicles, secrets and more.",
+         "guideNotes": "Tick a place once you've been there. Built from the community GTA VI Landmarks map; positions are crowd-sourced and still growing.",
+         "sources": ["landmarks"], "items": atlas},
     ]
 
     dashboard = [
+        # Story & tasks
         {"id": "dash-missions", "name": "Story missions", "max": len(missions), "auto": {"col": "missions"}},
+        {"id": "dash-optional", "name": "Optional tasks completed", "max": 100, "value": 0},
+        {"id": "dash-gang-ops", "name": "Gang Operations cleared", "max": 39, "auto": {"col": "robberies", "set": "Gang Operations"}},
+        {"id": "dash-banks", "name": "Bank Jobs fully completed", "max": 22, "auto": {"col": "robberies", "set": "Bank Jobs"}},
+        {"id": "dash-payday", "name": "Payday Loan jobs", "max": 7, "auto": {"col": "robberies", "set": "Payday Loans"}},
+        {"id": "dash-smash", "name": "Smash 'n' Grabs", "max": 34, "auto": {"col": "robberies", "set": "Smash 'n' Grabs"}},
+        {"id": "dash-stickups", "name": "Stick Ups (different stores)", "max": 50, "value": 0},
+        {"id": "dash-vaults", "name": "Bank vaults hit", "max": 8, "auto": {"col": "robberies", "tag": "Vault"}},
+        {"id": "dash-fence-narcotics", "name": "Narcotics fenced ($)", "max": 100000, "value": 0},
+        {"id": "dash-fence-jewelry", "name": "Jewelry fenced ($)", "max": 100000, "value": 0},
+        {"id": "dash-fence-bills", "name": "Marked bills fenced ($)", "max": 250000, "value": 0},
+        {"id": "dash-fence-vehicles", "name": "Vehicles fenced ($)", "max": 200000, "value": 0},
+        # Exploration & activities
+        {"id": "dash-kenton", "name": "Kenton's treasure sets", "max": 5, "auto": {"col": "underwater", "set": "Kenton's treasure"}},
         {"id": "dash-card-sets", "name": "Complete card sets", "max": 15, "auto": {"completeSets": "cards"}},
-        {"id": "dash-flamingos", "name": "Cocaine Flamingos destroyed", "max": 100, "auto": {"col": "flamingos"}},
-        {"id": "dash-stunts", "name": "Stunts", "max": 300, "auto": {"col": "stunts"}},
         {"id": "dash-waink", "name": "WAiNK location scans", "max": 100, "auto": {"col": "waink"}},
         {"id": "dash-underwater", "name": "Underwater discoveries", "max": 33, "auto": {"col": "underwater", "set": "Underwater discoveries"}},
-        {"id": "dash-kenton", "name": "Kenton's treasure sets", "max": 5, "auto": {"col": "underwater", "set": "Kenton's treasure"}},
         {"id": "dash-reading", "name": "Reading material & Book Swaps", "max": 30, "auto": {"col": "reading"}},
-        {"id": "dash-meditations", "name": "Meditation completions", "max": 15, "value": 0},
-        {"id": "dash-playlists", "name": "Unique playlists unlocked", "max": 2, "value": 0},
+        {"id": "dash-meditations", "name": "Meditations", "max": 15, "auto": {"col": "meditations"}},
+        {"id": "dash-flamingos", "name": "Cocaine Flamingos destroyed", "max": 100, "auto": {"col": "flamingos"}},
+        {"id": "dash-playlists", "name": "Unique playlist posters scanned (5 unlock both)", "max": 5, "auto": {"col": "posters"}},
+        {"id": "dash-styles", "name": "Discovered styles", "max": 70, "auto": {"col": "styles"}},
+        {"id": "dash-races", "name": "Unique races won", "max": 30, "auto": {"col": "stunts", "set": "Unique Races"}},
+        {"id": "dash-race-challenges", "name": "Race challenge gold medals", "max": 10, "auto": {"col": "stunts", "set": "Race Challenges"}},
+        {"id": "dash-shooting", "name": "Shooting range gold medals", "max": count(activities, "Shooting range gold medals") or 42,
+         "auto": {"col": "activities", "set": "Shooting range gold medals"}},
+        {"id": "dash-video-games", "name": "Video games played", "max": 4, "auto": {"col": "stunts", "set": "Video Games"}},
+        {"id": "dash-pool", "name": "Pool opponents beaten", "max": 5, "auto": {"col": "stunts", "set": "Pool Opponents"}},
+        {"id": "dash-mini-golf", "name": "Mini golf courses played", "max": 2, "auto": {"col": "activities", "set": "Mini golf"}},
+        {"id": "dash-hoops", "name": "Basketball hoops", "max": 90, "auto": {"col": "stunts", "set": "Basketball Hoops"}},
+        {"id": "dash-drones", "name": "Drone time trials", "max": 42, "auto": {"col": "stunts", "set": "Drone Time Trials"}},
+        {"id": "dash-stunts", "name": "Stunts", "max": 300, "auto": {"col": "stunts", "sets": ["Stunt Jumps", "Under the Bridge", "Knife Flights", "BASE Jumps"]}},
+        {"id": "dash-challenges", "name": "Challenges", "max": 70, "auto": {"col": "challenges"}},
+        {"id": "dash-bret", "name": "Bret's Target Decks", "max": 15, "auto": {"col": "activities", "set": "Bret's Target Decks"}},
+        # Discovery
+        {"id": "dash-vehicles", "name": "Base model vehicles scanned", "max": 200, "auto": {"col": "vehicles"}},
+        {"id": "dash-weapons", "name": "Standard weapons found", "max": 50, "auto": {"col": "weapons", "sets": ["Guns", "Melee", "Explosives"]}},
+        {"id": "dash-animals", "name": "Animals studied", "max": 100, "auto": {"col": "animals"}},
     ]
 
+    sources = dict(SRC, **gm.SRC)
+    urls = dict(SOURCE_URLS, **gm.SOURCE_URLS)
     data = {"collections": collections, "dashboard": dashboard,
-            "sources": [{"id": k, "name": SRC[k], "url": SOURCE_URLS[k]} for k in SRC]}
+            "sources": [dict({"id": k, "name": sources[k], "url": urls[k]}, **({"note": gm.SOURCE_NOTES[k]} if k in gm.SOURCE_NOTES else {}))
+                        for k in sources]}
     js = ("/* GTA 6 completion data. Generated by tools/gta6_build.py; do not edit by hand.\n"
-          " * Sources: " + "; ".join(SRC.values()) + ".\n"
+          " * Sources: " + "; ".join(sources.values()) + ".\n"
           " * Unofficial fan data: locations are community-reported and may be imperfect. */\n"
           "window.LVF_GTA6 = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n")
     open(out_path, "w", encoding="utf8").write(js)
@@ -301,4 +369,4 @@ def main(raw_path, missions_path, out_path):
     print("bytes", os.path.getsize(out_path))
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])

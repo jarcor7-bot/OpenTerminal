@@ -43,7 +43,7 @@
     var rows = [["Collection", c && c.name], [c && c.setLabel ? c.setLabel : "Set", it.set], ["Area", it.area], ["Place", it.place],
       ["Detail", it.detail], ["Colour", it.color || it.colour], [store.data.meta.chapterLabel || "Chapter", it.chapter],
       ["Map", it.x != null && it.y != null ? Math.round(it.x) + ", " + Math.round(it.y) : ""],
-      ["Source", sourceName(it.src)]]
+      ["Source", sourceName(it.src || (c && c.sources && c.sources.length === 1 ? c.sources[0] : ""))]]
       .filter(function (r) { return r[1] != null && r[1] !== ""; });
     var html = '<div class="row" style="gap:14px;align-items:flex-start">' +
       (c && c.thumb === "card" ? '<div class="thumb" style="width:110px">' + ui.cardArt(it, c) + "</div>" : "") +

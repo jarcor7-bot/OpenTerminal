@@ -33,12 +33,13 @@ is added.
 
 ## `collections`
 
-The built-in collection ids are `missions`, `cards`, `flamingos`, `stunts`, `waink`, `underwater`, `meteorites`,
-`reading`, `meditations`, `posters` and `extras`. Giving `items` for a collection **replaces its whole list**, so
+The built-in collection ids are `missions`, `side-missions`, `robberies`, `weapons`, `cards`, `stunts`,
+`activities`, `challenges`, `flamingos`, `waink`, `styles`, `underwater`, `reading`, `meditations`, `posters`,
+`vehicles`, `animals`, `street-art`, `meteorites` and `atlas`. Giving `items` for a collection **replaces its whole list**, so
 start from the existing entries (see `js/gta6-data.js`) when correcting one. A collection with a new id becomes
 a new collection in the menu.
 
-To locate an Unlisted slot, keep its id (for example `flamingo-u15`) and drop the `Unlisted` tag; progress
+To locate an Unlisted slot, keep its id (for example `doubloon-u15` or `style-watch-u31`) and drop the `Unlisted` tag; progress
 already ticked on that slot carries over.
 
 ```json

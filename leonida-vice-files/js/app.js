@@ -141,8 +141,9 @@
       d.collections.filter(function (col) { return col.group === "playthrough"; }).map(function (col) { return link("col/" + col.id, col.name); }).join("") +
       link("starred", "Next trip & starred") +
       link("planner", "Session planner") + link("challenges", "Custom challenges") + link("journal", "Playthrough journal") +
-      "<h4>Collections</h4>" + d.collections.filter(function (col) { return col.group !== "playthrough"; }).map(function (col) { return link("col/" + col.id, col.name); }).join("") +
-      "<h4>Reference</h4>" + link("bios", "Character bios") + link("profiles", "Criminal profiles") + link("map", "Offline map") +
+      "<h4>Collections</h4>" + d.collections.filter(function (col) { return !col.group; }).map(function (col) { return link("col/" + col.id, col.name); }).join("") +
+      "<h4>Reference</h4>" + d.collections.filter(function (col) { return col.group === "reference"; }).map(function (col) { return link("col/" + col.id, col.name); }).join("") +
+      link("bios", "Character bios") + link("profiles", "Criminal profiles") + link("map", "Offline map") +
       link("guide", "Guide & toolkit") + link("settings", "Display & backups");
     document.getElementById("nav").innerHTML = html;
     renderSaveStatus();

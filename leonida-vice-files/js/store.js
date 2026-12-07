@@ -225,7 +225,10 @@
       return Object.keys(sets).filter(function (k) { return sets[k].n && sets[k].d === sets[k].n; }).length;
     }
     var col = colById(a.col); if (!col) return 0;
-    return col.items.filter(function (it) { return (!a.set || it.set === a.set) && p.done[it.id]; }).length;
+    var sets = a.sets || (a.set ? [a.set] : null);
+    return col.items.filter(function (it) {
+      return (!sets || sets.indexOf(it.set) >= 0) && (!a.tag || (it.tags || []).indexOf(a.tag) >= 0) && p.done[it.id];
+    }).length;
   }
   /* Built-in checklist rows (from the data) followed by rows the player added. */
   function dashRows() {

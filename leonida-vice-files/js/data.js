@@ -270,9 +270,9 @@ window.LVF_DATA = {
     {
       id: "data", title: "Where the GTA 6 data comes from",
       body: [
-        "Missions, cards and collectibles are built in, compiled from public guides (see Sources & credits below). They are community-reported, so the odd location may be imprecise.",
-        "Entries marked Unlisted are real in-game items the sources don't locate yet. They keep every category at its true total, so ticking them still tracks your 100%. Note where you found each one in My notes.",
-        "The Completion dashboard fills itself from your ticks where it can. Meditations and playlists you enter by hand from the in-game Progress menu.",
+        "Everything is built in: story and side missions, robberies, weapons, cards, stunts and sports, activities, challenges, collectibles, vehicles, animals and a location atlas of over 5,000 places. It's compiled from public guides and the community GTA VI Landmarks map (see Sources & credits below), so the odd location may be imprecise.",
+        "Entries marked Unlisted are real in-game items the sources don't name or locate yet. They keep every category at its true total, so ticking them still tracks your 100%. Note where you found each one in My notes.",
+        "The 100% checklist on Home fills itself from your ticks. Optional tasks, Stick Ups and fenced amounts you enter by hand from the in-game Progress menu.",
         "You can add or correct entries with a data pack (Display & backups). Progress is keyed by entry id, so updates never wipe your ticks."
       ]
     },

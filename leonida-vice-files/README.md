@@ -25,44 +25,62 @@ Android Chrome: menu → Install app).
 
 | Area | Screens |
 |---|---|
-| Your playthrough | Completion dashboard (100% checklist that fills itself from your ticks), Story missions, Next trip & starred, Session planner, Custom challenges, Playthrough journal |
-| Collections | Card album, Cocaine Flamingos, Stunts, WAiNK scans, Underwater & treasure, Meteorites, Reading & Book Swaps, Meditations, Playlist posters, Other finds. Each has search, set/status/area filters, sorting, chapter gating, stars, notes and per-set progress |
-| Reference | Character bios & lore (chapter-aware contact notes), Criminal profiles, Offline map (your own map image with pan/zoom and custom pins), Guide & toolkit (random target picker, scratchpad, sources), Display & backups |
+| Your playthrough | Completion dashboard (the full 100% checklist, filled from your ticks), Story missions, Side missions, Next trip & starred, Session planner, Custom challenges, Playthrough journal |
+| Collections | Robberies & tools, Weapons, Card album, Stunts & sports, Side activities, Challenges, Cocaine Flamingos, WAiNK scans, Styles & watches, Underwater & treasure, Reading & Book Swaps, Meditations, Unique playlists, Vehicle scans, Animals, Street art, Meteorites. Each has search, set/status/area filters, sorting, chapter gating, stars, notes and per-set progress |
+| Reference | Location atlas (5,167 places), Character bios & lore (chapter-aware contact notes), Criminal profiles, Offline map (your own map image with pan/zoom and custom pins), Guide & toolkit (random target picker, scratchpad, sources), Display & backups |
 | Yours | My garage, Profile & device save (several playthroughs on one device) |
 
 ## GTA 6 data
 
-| Category | Entries | With a location | 100% target |
-|---|---|---|---|
-| Story missions | 91 (5 chapters) | names only | all |
-| Trading cards | 480 in 18 sets | 461 | 15 complete sets |
-| Cocaine Flamingos | 125 | 14 | destroy 100 |
-| Stunts | 397 (130 jumps, 202 Under the Bridge, 40 Knife Flights, 25 BASE) | 6 | any 300 |
-| WAiNK scans | 100 | 36 | 100 location scans |
-| Underwater & treasure | 33 discoveries, 7 Kenton sets, 99 Gold Doubloons | 4 | 33 discoveries, 5 sets |
-| Reading & Book Swaps | 27 + 7 | 8 | 30 of 34 |
-| Meditations | 10 spots | 2 | 15 completions |
-| Playlist posters | 5 | 0 | both playlists |
-| Meteorites | 29 found so far (total unconfirmed) | 29 | none |
-| Other finds | 43 styles, vehicles, hoops, weapons, curiosities | 43 | none |
+| Category | Entries | 100% target |
+|---|---|---|
+| Story missions | 91 (5 chapters, names only) | finish the story |
+| Side missions | 70 quests from 23 contacts, Strangers & Freaks tagged | 100 optional tasks (entered by hand) |
+| Robberies & tools | 103: 39 Gang Operations, 22 Bank Jobs (8 vaults), 7 Payday Loans, 35 Smash 'n' Grabs | all, 34 Smash 'n' Grabs, 8 vaults |
+| Weapons | 196: 53 guns, 9 melee, 4 explosives, 130 variants (5 still unnamed) | 50 of the 66 standard weapons |
+| Card album | 480 in 18 sets, all located | 15 complete sets |
+| Stunts & sports | 603: 397 stunts, 100 hoops, 42 drone trials, 40 races, 13 race challenges, 7 pool opponents, 4 video games | 300 stunts, 90 hoops, all drones, 30 races, 10 gold medals, 5 pool, all 4 games |
+| Side activities | 42 shooting range gold medals, 5 golf courses, 15 Target Decks, 12 Kitty Litter Labs | all medals, 2 mini golf, all decks |
+| Challenges | 80 in 8 categories | 70 |
+| Cocaine Flamingos | 125, all located | 100 |
+| WAiNK scans | 108 in 5 sets | 100 |
+| Styles & watches | 79 (5 watches still unnamed) | 70 |
+| Underwater & treasure | 33 discoveries, 7 Kenton sets, 99 Gold Doubloons (unlisted) | 33 discoveries, 5 sets |
+| Reading & Book Swaps | 27 + 7, all located | 30 |
+| Meditations | 18 at 10 spots | 15 |
+| Unique playlists | 5 posters for 2 playlists | both playlists |
+| Vehicle scans | 277 base models in 18 classes | 200 |
+| Animals | 255 (23 "Other" still unnamed) | 100 |
+| Street art | 117 Ahol scans and 1010 murals | none |
+| Meteorites | 89 placed on the community map | none |
+| Location atlas | 5,167 places in 84 categories | none |
 
-Entries tagged **Unlisted** are real in-game items that the sources don't locate yet. They keep every category
-at its true total so ticking still tracks 100%. Players note where they found each one in My notes, and a data
-pack can fill them in later by reusing the same id.
+The 100% checklist on Home follows PowerPyx's breakdown of the in-game checklist (35 rows). Rows the app can
+count fill themselves from your ticks; optional tasks, Stick Ups and fenced amounts are entered by hand.
 
-Sources, compiled into `js/gta6-data.js` by `tools/gta6_extract.py` and `tools/gta6_build.py`:
+Entries tagged **Unlisted** are real in-game items that the sources don't name or locate yet. They keep every
+category at its true total so ticking still tracks 100%. Players note where they found each one in My notes, and
+a data pack can fill them in later by reusing the same id.
 
+Sources, compiled into `js/gta6-data.js` by the scripts in `tools/`:
+
+- [PowerPyx: GTA 6 Wiki & 100% Completion Checklist](https://www.powerpyx.com/gta-6-100-completion-checklist-guide/): weapons, robberies, stunts and sports, activities, challenges, flamingos, WAiNK, styles, underwater, reading, meditations, playlists, side missions, vehicles, animals, street art and the Los Santos Pounders cards
+- [GTA VI Landmarks Data](https://map.gtadb.org) by gtadb.org and contributors, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as adapted by [GTA6 Land](https://gta6land.com/en/map): the location atlas, meteorites, and map areas for weapon variants and robberies. Changes: category names translated to English, places grouped into a checklist, coordinates and real-world references left out.
 - [Gfinity: All Collectible Cards Guide](https://www.gfinityesports.com/article/gta-6-all-collectible-cards-guide-sets-locations-100-rules): 17 card sets, 456 cards
 - [Gfinity: Complete Mission List](https://www.gfinityesports.com/article/gta-6-complete-mission-list-and-story-recap): mission names and chapters only
-- [The Big Lead: GTA 6 collectibles guide](https://www.thebiglead.com/gta-6-collectibles-guide-cards-styles-meteorite-chunks-landmark-scans/): Los Santos Pounders cards and the other located finds
+- [The Big Lead: GTA 6 collectibles guide](https://www.thebiglead.com/gta-6-collectibles-guide-cards-styles-meteorite-chunks-landmark-scans/): card locations cross-check
 - [GTADB: GTA 6 Collectibles Guide](https://gtadb.net/articles/gta-6-collectibles-guide/): category totals and 100% thresholds only (no entries copied, per the site's content signals)
 
-Game8 was not used: its robots.txt blocks Claude's crawlers. Locations are community-reported and may be
-imprecise. To regenerate, save the three Gfinity/Big Lead pages as text and run:
+Not used, because their robots.txt or bot protection refuses this kind of access: Game8, MeowDB, GTA6 Bible,
+GTA Six Map and KeenGamer. Locations are community-reported and may be imprecise.
+
+To regenerate, save the guide pages as plain text (one `<slug>.txt` per PowerPyx page), download GTA6 Land's
+`/mapa/puntos.json`, and run:
 
 ```sh
 python3 -I tools/gta6_extract.py gfinity-cards.txt biglead.txt raw.json
-python3 -I tools/gta6_build.py raw.json gfinity-missions.txt js/gta6-data.js
+python3 -I tools/gta6_sources.py powerpyx-pages/ puntos.json raw2.json
+python3 -I tools/gta6_build.py raw.json gfinity-missions.txt raw2.json js/gta6-data.js
 node tools/build-single.js
 ```
 

@@ -198,7 +198,7 @@
         '<label class="field"><span class="sr-only">Scratchpad</span><textarea class="input" style="min-height:140px" data-in="tPad" placeholder="Codes, combos, routes, shopping lists. Saved automatically.">' + esc(store.prog().toolkit || "") + "</textarea></label>" +
         '<p class="note">Saved on this device with the current playthrough.</p>' +
         '<div class="section-title">Sources &amp; credits</div><div class="card"><p class="muted" style="margin-top:0">The built-in GTA 6 data was compiled from these public guides. Locations are community-reported. Look the originals up for photos and full walkthroughs.</p><ul style="margin:0;padding-left:20px">' +
-        (d.sources || []).map(function (s) { return '<li style="margin:6px 0">' + esc(s.name) + '<br><span class="small muted" style="word-break:break-all">' + esc(s.url) + "</span></li>"; }).join("") +
+        (d.sources || []).map(function (s) { return '<li style="margin:6px 0">' + esc(s.name) + '<br><span class="small muted" style="word-break:break-all">' + esc(s.url) + "</span>" + (s.note ? '<br><span class="small muted">' + esc(s.note) + "</span>" : "") + "</li>"; }).join("") +
         '</ul><p class="note">Character and place dossiers are written from Rockstar\'s public pre-release material. Unofficial fan companion, not affiliated with Rockstar Games or Take-Two Interactive.</p></div>' +
         d.guide.map(function (g) {
           return '<div class="section-title">' + esc(g.title) + '</div><div class="card"><ul style="margin:0;padding-left:20px">' +
@@ -224,11 +224,11 @@
     return {
       meta: { name: "My Leonida corrections" },
       collections: [
-        { id: "flamingos", items: [
-          { id: "flamingo-u1", name: "Cocaine Flamingo · Example Area", area: "Example Area", detail: "Replace an Unlisted slot by reusing its id, so ticks already on it carry over.", x: 42.5, y: 61.2 }
+        { id: "styles", items: [
+          { id: "style-watch-u30", name: "Luxury watch · Example Area", set: "Luxury Watches", area: "Example Area", detail: "Replace an Unlisted slot by reusing its id, so ticks already on it carry over.", x: 42.5, y: 61.2 }
         ] },
-        { id: "cards", items: [
-          { id: "card-los-santos-pounders-u1", name: "Example Name (Silver)", set: "Los Santos Pounders", area: "Example Area", detail: "Where it is", color: "Silver" }
+        { id: "underwater", items: [
+          { id: "doubloon-u1", name: "Gold Doubloon · Example Area", set: "Gold Doubloons", area: "Example Area", detail: "Where it is" }
         ] }
       ],
       profiles: [
