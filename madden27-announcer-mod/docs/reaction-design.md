@@ -156,3 +156,29 @@ rules"). What it shows:
 ("MMC") or another tool support Madden 27 with plugins, and is there a
 documented plugin API? A plugin can't be built without one. If it exists,
 milestone 4 can become "announcer plugin" instead of data edits.
+
+### How Ace's runtime plugins work (from public source)
+
+Source read: [ArtVsTheWorld/BeyondTheField @ 340f707](https://github.com/ArtVsTheWorld/BeyondTheField/commit/340f70780a8880e420335feb1f7d00d32693da42),
+another of Ace's College Football 27 mods (MIT licensed; reusable with credit).
+
+- **MMC is a Frosty-based mod manager.** Its plugins are ordinary Frosty
+  plugins: C# DLLs built against `FrostyCore.dll` and `FrostySdk.dll` that
+  register an `ExecutionAction`, which runs when the mod manager launches the
+  game.
+- **That plugin injects native code into the game.** It waits for
+  `CollegeFB27.exe`, then runs a small loader that loads a C++ DLL into the game
+  process (`OpenProcess` + `CreateRemoteThread` + `LoadLibraryW`). The C++ code
+  then reads and changes game state and UI from inside the game.
+- **College Football 27 shares Madden code.** Its UI classes are named
+  `madden.*`, so a Madden 27 version of the same approach is plausible.
+- **Nothing in this repository touches audio.** The crowd-sound logic lives in
+  Gameday Atmosphere, whose source is in Ace's shared DynastyCOT workspace.
+  That source is the best reference for detecting plays and triggering sounds.
+
+**Hard gate before any level C work:** recent Madden PC releases have shipped
+with EA's anti-cheat. If Madden 27 runs it, injecting a DLL will be blocked or
+can get the account flagged, and this project will not try to get around it.
+Level C goes ahead only if the game, in the offline modes we target, accepts
+injected plugins as it is (for example, because other Madden 27 runtime mods
+already work).
