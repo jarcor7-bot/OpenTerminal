@@ -1,0 +1,7 @@
+# Exported game audio belongs to EA: never commit it.
+*.wav
+*.WAV
+export/
+retuned/
+__pycache__/
+.pytest_cache/

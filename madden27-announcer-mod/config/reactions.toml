@@ -1,0 +1,99 @@
+# Reaction tuning rules for the announcer audio pipeline.
+#
+# Every exported commentary clip is put into one category. The category decides
+# how the clip is retuned: how much dead air before the first word is allowed
+# (how fast the call "lands" after the play) and how loud the spoken part is
+# (how much energy the call carries in the mix).
+#
+# Categories are checked in the order listed in `order`; the first one whose
+# keywords appear in the clip's file path or transcript wins. Anything that
+# matches nothing is "unsorted" and is never touched. You can always override
+# the automatic pick by filling in the `category` column of catalog.csv
+# (use "skip" to protect a clip).
+#
+# Keywords are matched as whole words, case-insensitive. "TouchdownCall_03",
+# "touchdown-call-03" and "touchdown call 03" all contain the word "touchdown".
+# EA's internal file naming for Madden 27 is not known yet: once you have
+# exported the commentary assets, add the words their names actually use
+# (see docs/asset-discovery.md).
+
+order = ["stitch", "must_call", "big_play", "situational", "routine", "color_filler"]
+
+[defaults]
+silence_threshold_dbfs = -50.0  # a 10 ms slice quieter than this counts as silence
+max_lead_silence_ms = 150       # trim only clips that start later than this...
+keep_preroll_ms = 30            # ...and leave this much silence before the first word
+max_tail_silence_ms = 300       # trim only clips with more trailing silence than this...
+keep_tail_ms = 150              # ...and leave this much after the last word
+fade_ms = 5                     # short fade at each cut so it never clicks
+peak_ceiling_dbfs = -1.0        # gain never pushes a peak above this
+max_boost_db = 6.0              # never raise a clip more than this
+max_cut_db = 9.0                # never lower a clip more than this
+trim_lead = true
+trim_tail = true
+# target_rms_dbfs is deliberately not set here: a category without it keeps its
+# original level. Values are the loudness of the spoken part of the clip.
+
+[categories.stitch]
+description = """Pieces the game splices together into one sentence: player names,
+numbers, yard lines, team and city names. Left completely alone, because
+trimming or re-levelling them breaks the cadence of the stitched sentence."""
+trim_lead = false
+trim_tail = false
+# Matched against file paths only: a full sentence such as "touchdown, 80 yards!"
+# says "yards" too, and must not be mistaken for a stitch piece.
+match_transcript = false
+keywords = ["name", "names", "player", "playername", "number", "num", "jersey", "yard",
+            "yards", "yardline", "team", "teamname", "city", "stadium"]
+
+[categories.must_call]
+description = """Game-changing moments the announcers must hit instantly and at full
+energy: touchdowns, turnovers, pick-sixes, safeties, blocked kicks, walk-offs."""
+events = ["touchdown", "interception", "pick_six", "fumble_lost", "fumble_return_td",
+          "safety", "blocked_kick", "kick_return_td", "game_winning_score", "goal_line_stand"]
+max_lead_silence_ms = 40
+keep_preroll_ms = 20
+target_rms_dbfs = -16.0
+keywords = ["touchdown", "td", "interception", "intercepted", "pick", "pick six", "picksix",
+            "fumble", "turnover", "safety", "blocked", "walkoff", "walk off", "game winner",
+            "gamewinner", "goal line stand", "huge", "unbelievable", "big play"]
+
+[categories.big_play]
+description = """Plays that swing momentum without changing possession: sacks, big hits,
+explosive gains, third- and fourth-down conversions and stops, long field goals."""
+events = ["sack", "big_hit", "explosive_run", "explosive_pass", "third_down_conversion",
+          "fourth_down_conversion", "fourth_down_stop", "long_field_goal", "missed_field_goal"]
+max_lead_silence_ms = 60
+keep_preroll_ms = 25
+target_rms_dbfs = -18.0
+keywords = ["sack", "sacked", "hit", "big hit", "explosive", "breakaway", "long gain",
+            "deep", "bomb", "conversion", "converted", "fourth down", "4th down", "stop",
+            "stuffed", "field goal", "fg", "missed", "shank"]
+
+[categories.situational]
+description = """Lines that react to the state of the game: two-minute drill, red zone,
+comebacks, blowouts, momentum, records and milestones."""
+events = ["two_minute_drill", "red_zone_entry", "comeback_building", "blowout",
+          "momentum_swing", "milestone", "overtime"]
+max_lead_silence_ms = 100
+target_rms_dbfs = -19.0
+keywords = ["two minute", "2 minute", "red zone", "redzone", "comeback", "rally", "blowout",
+            "momentum", "milestone", "record", "overtime", "ot", "clock", "timeout", "halftime"]
+
+[categories.routine]
+description = """Everyday play-by-play: incompletions, short runs, routine tackles,
+penalties, punts. Should sound clearly calmer than the big moments."""
+events = ["incomplete_pass", "short_run", "short_pass", "routine_tackle", "penalty", "punt",
+          "kickoff", "extra_point"]
+target_rms_dbfs = -21.0
+keywords = ["incomplete", "incompletion", "short", "run", "tackle", "tackled", "penalty",
+            "flag", "punt", "kickoff", "extra point", "pat", "handoff", "pbp", "playbyplay"]
+
+[categories.color_filler]
+description = """Color analysis, stories, stat chatter and between-play filler. Sits
+under everything else so it never competes with a call."""
+events = ["between_plays", "replay", "pre_snap"]
+max_lead_silence_ms = 250
+target_rms_dbfs = -23.0
+keywords = ["color", "analysis", "story", "stories", "stat", "stats", "filler", "chatter",
+            "banter", "replay", "presnap", "pre snap", "intro", "outro"]
