@@ -1,0 +1,2 @@
+# The single-file build is a deliverable: keep it in git (the repo root ignores dist/).
+!dist/
