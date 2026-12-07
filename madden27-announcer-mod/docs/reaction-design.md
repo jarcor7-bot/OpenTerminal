@@ -38,10 +38,11 @@ check each one in the mod editor.
 |---|---|---|---|
 | **A. Clip audio** | The recorded WAV for each line | Dead air before/after the words (how fast the call lands), loudness (how much energy it carries) | **Ready:** `tools/announcer_tool.py` |
 | **B. Commentary data** | Priority, weights, cooldowns, volume settings stored in game data | Which lines win, how often they repeat, how loud commentary sits against the crowd | Depends on what the editor exposes for 27: discovery needed |
-| **C. Game code** | The compiled logic that decides when triggers fire | New triggers, new situations | Out of reach; not part of this mod |
+| **C. Runtime plugin** | A DLL loaded by a mod manager that watches the live game and acts on it | New triggers, context-aware reactions, choosing what plays when | Proven on College Football 27 (see section 8); for Madden 27 it depends on a plugin-capable mod manager existing |
 
 Level A works however the data turns out. Level B is where the biggest wins
-are if the data is editable, so discovery should start early.
+are if the data is editable, so discovery should start early. Level C is the
+most powerful, but only if a plugin route exists for Madden 27.
 
 ## 3. Reaction tiers
 
@@ -51,7 +52,7 @@ react, and maps directly to a category in `config/reactions.toml`.
 | Tier (category) | Events | Wanted reaction | Clip rules (level A) | Data goal (level B) |
 |---|---|---|---|---|
 | **Must call** (`must_call`) | Touchdown, interception, pick-six, lost fumble, fumble-return TD, safety, blocked kick, return TD, game-winning score, goal-line stand | Call starts within ~50 ms of the moment, at full energy; always beats any other line | Start ≤ 40 ms, level −16 dBFS | Highest priority, interrupts filler, never dropped, short repeat window is fine (big plays are rare) |
-| **Big play** (`big_play`) | Sack, big hit, explosive run/pass (20+ yds), 3rd/4th-down conversion, 4th-down stop, long or missed FG | Fast and excited, a notch below must-call | Start ≤ 60 ms, level −18 dBFS | High priority, interrupts filler |
+| **Big play** (`big_play`) | Sack, big hit, takeaway-adjacent plays (strip attempt, near-pick), explosive play (20+ yd completion at the catch, or 15+ yd run or catch-and-run), long scramble, long kick return, 3rd/4th-down conversion, 4th-down stop, long or missed FG | Fast and excited, a notch below must-call | Start ≤ 60 ms, level −18 dBFS | High priority, interrupts filler |
 | **Situational** (`situational`) | Two-minute drill, red-zone entry, comeback building, blowout, momentum swing, milestone, overtime | Sets the stakes between plays; never steps on a call | Start ≤ 100 ms, level −19 dBFS | Medium priority, longer cooldown so it doesn't repeat every drive |
 | **Routine** (`routine`) | Incompletion, short run/pass, routine tackle, penalty, punt, kickoff, extra point | Calm, informative, clearly below the big moments | Level −21 dBFS | Normal priority, strong anti-repeat |
 | **Color / filler** (`color_filler`) | Analysis, stories, stat chatter, replays, pre-snap talk | Background; yields to everything | Start ≤ 250 ms, level −23 dBFS | Lowest priority, dropped if late, long cooldowns |
@@ -69,6 +70,8 @@ data has per-situation weighting, the aim is:
 | Context | Wanted change |
 |---|---|
 | Late and close (4th quarter, within one score) | Promote big plays toward must-call energy; suppress filler entirely |
+| Important down (3rd or 4th and short-to-medium, especially late) | Situational setup line before the snap; conversion or stop gets big-play energy |
+| "Major moment" (first TD of the game, late go-ahead or winning score, overtime winner, game-sealing takeaway) | The single biggest call of the game: must-call tier, never interrupted, no filler for the next few plays |
 | Red zone | Situational lines allowed; routine lines more terse |
 | 4th down attempt | Treat both the conversion and the stop as big plays |
 | Comeback building (trailing team scores twice in a row) | Prefer momentum lines over generic ones |
@@ -120,3 +123,36 @@ Write down for each build: what changed, scenario results, issues.
 4. **Level B:** if priority, cooldown or mix data is editable, apply the data
    goals from section 3 and the context rules from section 4.
 5. **Crowd (later):** same tiers, applied to crowd reactions.
+
+## 8. Reference: Ace's Gameday Atmosphere (College Football 27)
+
+An established crowd mod that was looked at for ideas (version 2.1.41, read
+from its README, feature list and player guide; its DLL was not run or
+inspected). It is **for College Football 27, not Madden 27**, and it does not
+change commentary ("commentary and the game's own presentation have separate
+rules"). What it shows:
+
+- **Runtime plugins exist for EA's current football engine.** It is a DLL that
+  a mod manager loads from a `Plugins` folder. It reads live game state (score,
+  clock, down, play result, yards, who has the ball, crowd count) and triggers
+  sounds, camera shake and replays in response. That is level C, which
+  section 2 had called out of reach. If the same kind of mod manager and plugin
+  support exists for Madden 27, an announcer plugin could choose and time lines
+  by game context instead of only retuning clips.
+- **Event thresholds worth copying.** A long completion counts at 20 yards at
+  the catch, a long run or catch-and-run at 15 total yards. Important downs
+  are close 3rd and 4th downs. "Major celebrations" are reserved for an early
+  touchdown, a late winner, an overtime win or a game-sealing takeaway. These
+  are now in sections 3 and 4.
+- **Context it tracks:** home vs. visiting side, an underdog challenging a
+  ranked team (from Q2 on), blowouts calming the crowd, comebacks keeping it
+  engaged, overtime, play-selection build-up. The same contexts suit
+  commentary.
+- **Settings pattern.** In-game menu for the main switches, an `.ini` file for
+  fine tuning, and plain-language logs (`status.txt`) for troubleshooting.
+  Worth copying if this becomes a plugin.
+
+**Open question for Madden 27:** does the mod manager it installs into
+("MMC") or another tool support Madden 27 with plugins, and is there a
+documented plugin API? A plugin can't be built without one. If it exists,
+milestone 4 can become "announcer plugin" instead of data edits.

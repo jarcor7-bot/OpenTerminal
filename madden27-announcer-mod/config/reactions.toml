@@ -55,7 +55,7 @@ max_lead_silence_ms = 40
 keep_preroll_ms = 20
 target_rms_dbfs = -16.0
 keywords = ["touchdown", "td", "interception", "intercepted", "pick", "pick six", "picksix",
-            "fumble", "turnover", "safety", "blocked", "walkoff", "walk off", "game winner",
+            "fumble", "turnover", "takeaway", "safety", "blocked", "walkoff", "walk off", "game winner",
             "gamewinner", "goal line stand", "huge", "unbelievable", "big play"]
 
 [categories.big_play]
@@ -68,7 +68,8 @@ keep_preroll_ms = 25
 target_rms_dbfs = -18.0
 keywords = ["sack", "sacked", "hit", "big hit", "explosive", "breakaway", "long gain",
             "deep", "bomb", "conversion", "converted", "fourth down", "4th down", "stop",
-            "stuffed", "field goal", "fg", "missed", "shank"]
+            "stuffed", "field goal", "fg", "missed", "shank", "scramble", "scrambles",
+            "return", "kick return", "strip", "truck", "hurdle", "stiff arm"]
 
 [categories.situational]
 description = """Lines that react to the state of the game: two-minute drill, red zone,

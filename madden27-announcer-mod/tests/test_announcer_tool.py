@@ -62,7 +62,7 @@ def test_auto_category(config):
     # ...but stitch words in a transcript don't hijack a full sentence
     assert at.auto_category(config, "comm/line_9.wav", "Touchdown! 80 yards!") == "must_call"
     # whole words only: "pickup" is not "pick"
-    assert at.auto_category(config, "comm/pickup_truck.wav") == "unsorted"
+    assert at.auto_category(config, "comm/pickup_01.wav") == "unsorted"
 
 
 def test_must_call_is_trimmed_and_lifted(config):
