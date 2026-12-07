@@ -176,12 +176,10 @@ another of Ace's College Football 27 mods (MIT licensed; reusable with credit).
   Gameday Atmosphere, whose source is in Ace's shared DynastyCOT workspace.
   That source is the best reference for detecting plays and triggering sounds.
 
-**Hard gate before any level C work:** recent Madden PC releases have shipped
-with EA's anti-cheat. If Madden 27 runs it, injecting a DLL will be blocked or
-can get the account flagged, and this project will not try to get around it.
-Level C goes ahead only if the game, in the offline modes we target, accepts
-injected plugins as it is (for example, because other Madden 27 runtime mods
-already work).
+**Anti-cheat:** the owner's PC already runs Madden 27 offline with mods; that
+setup is theirs and outside this project. This project contains nothing that
+deals with anti-cheat, and every part of it is for offline modes only. Taking a
+modded game online risks the EA account.
 
 ## 9. Blueprint: how Gameday Atmosphere works (and what an announcer plugin would copy)
 
@@ -191,7 +189,7 @@ piece an announcer plugin needs has a working crowd equivalent here.
 
 | Piece | How Gameday Atmosphere does it (College Football 27) | Announcer equivalent for Madden 27 |
 |---|---|---|
-| **Getting in** | MMC/Frosty `ExecutionAction` plugin, then a loader puts a native DLL into the game (`Source/MmcPlugin.cs`, `ManagedRuntimeLoader.cs`) | Same, but only if section 8's anti-cheat check passes |
+| **Getting in** | MMC/Frosty `ExecutionAction` plugin, then a loader puts a native DLL into the game (`Source/MmcPlugin.cs`, `ManagedRuntimeLoader.cs`) | Same; built as the step 2 load test in `plugin/` |
 | **Reading the game** | About 100 fixed addresses in `Source/GameBindings.h`: match, clock, down, offense, turnover, sack/fumble checks, play stats, ball state, pause, replay. It calls the game's own getter functions and checks their bytes before each use | The same kind of addresses, found again in `Madden27.exe`. CFB and Madden share code, so the names are a map of what to look for, but **every address will differ** |
 | **Spotting plays** | A rules layer turns polled state into events: long catch (20+ yds), long run (15+), sack, interception, forced fumble, 4th-down conversion, goal-line stop, blocked FG, truck/hurdle/juke/spin/hit stick, overtime events (`LiveReactions.h`, `ExcitementRules.h`). It ignores pause, replay and sim, and fires each play only once | Reuse the logic and thresholds almost as is. This is the most portable part |
 | **Making sound** | No new audio. It builds the game's own `Trigger_AreaReaction` event with a `reacType` number and sends it to the game's sound entity (`ReactionAudioRuntime.h`). The numbers (catch+ = 17–19, sack+ = 57–59, rushing TD+ = 73–75...) were mapped **by listening tests**, 84 tested and 80 audible (`docs/REACTION-AUDIO-CATALOG.md`) | Find the commentary system's own trigger event, then map its line or situation IDs the same way, by listening |
@@ -200,8 +198,9 @@ piece an announcer plugin needs has a working crowd equivalent here.
 | **Testing** | Large C++/C# test suite for the rules; the sound itself is only checked by listening in game | Same: rules tested on any computer, sound by ear |
 
 **Plugin road map, if it's allowed:**
-1. Do the anti-cheat check (section 8). Stop if it fails.
+1. Confirm the setup runs Madden 27 offline with mods (done on the owner's PC).
 2. Load a do-nothing plugin into Madden 27 offline and write a log line.
+   **Built:** [`plugin/`](../plugin/README.md), waiting for its first run.
 3. Find the clock, down, score and play result in `Madden27.exe`, and log them.
 4. Port the play-spotting rules and log events without changing anything.
 5. Find the commentary group in the mixer and drive its gain from the tiers in

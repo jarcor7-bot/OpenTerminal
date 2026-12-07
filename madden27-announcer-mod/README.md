@@ -11,6 +11,8 @@ commentary, and only for **PC, offline modes**.
   in the game files with a mod editor, and a log for what you find.
 - `config/reactions.toml`: the tuning rules (one category per tier).
 - `tools/announcer_tool.py`: the audio pipeline.
+- [plugin/](plugin/README.md): step 2 of the runtime plugin, a load test
+  that proves code can run inside Madden 27 through Frosty Mod Manager.
 
 ## What the pipeline does
 
