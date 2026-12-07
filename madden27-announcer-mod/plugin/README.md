@@ -56,12 +56,12 @@ built into Windows.
 4. Play a few minutes offline to confirm nothing crashes or stutters.
 
 **Send back:** both log files, and whether the game behaved normally, for each
-game you tested.
+game you tested. `probe.log` includes the game's build details, which step 3
+needs.
 
 **College Football 27 with Ace's mods:** the probe only reads, so it can sit
 next to Gameday Atmosphere and Beyond the Field. Test once with them installed,
 as you normally play.
-`probe.log` includes the game's build details, which step 3 needs.
 
 ## If something goes wrong
 
