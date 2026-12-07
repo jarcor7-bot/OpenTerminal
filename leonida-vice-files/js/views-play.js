@@ -55,8 +55,7 @@
       tiles += '<a class="card tile" href="#/challenges"><div class="row spread"><div class="big">' + chDone + " / " + chTotal + '</div><span aria-hidden="true">◇</span></div><div class="name">Custom challenges</div><div class="bar"><i style="width:' + ui.pct(chDone, chTotal) + '%"></i></div></a>';
       tiles += '<a class="card tile" href="#/starred"><div class="row spread"><div class="big">' + Object.keys(p.star).length + '</div><span aria-hidden="true">★</span></div><div class="name">Starred for next trip</div></a>';
 
-      var noPack = !d.collections.some(function (c) { return c.items.length; });
-      var rows = p.dashboard;
+      var rows = store.dashRows();
       var rowsDone = rows.filter(function (r) { return r.max > 0 && r.value >= r.max; }).length;
       var avg = rows.length ? Math.round(rows.reduce(function (a, r) { return a + Math.min(100, ui.pct(r.value, r.max)); }, 0) / rows.length) : 0;
 
@@ -64,22 +63,25 @@
         .filter(function (x) { return x.it; }).sort(function (a, b) { return b.t - a.t; }).slice(0, 5);
 
       return '<section class="hero"><div class="eyebrow">The Goodtime State / Collector\'s edition</div>' +
-        "<h2>Your Leonida. Every last detail.</h2><p>Cards, cars, characters and the roads between them. Pick your next obsession and make the session yours.</p></section>" +
+        "<h2>Your Leonida. Every last detail.</h2><p>Missions, cards, flamingos, stunts and every scan between them. Pick your next obsession and make the session yours.</p></section>" +
         '<div class="row" style="margin-top:22px"><a class="btn primary" href="#/planner">Plan tonight\'s session</a><a class="btn" href="#/bios">Browse characters &amp; lore</a><a class="btn" href="#/challenges">Continue custom challenges</a></div>' +
-        (noPack ? '<div class="card" style="margin-top:20px;border-color:var(--peach-d)"><h3>Load your collectible lists</h3><p class="muted" style="margin:0 0 12px">Cards, stunts, robberies, weapons and the location atlas come from a data pack. Import it once and it stays on this device.</p><div class="row"><button class="btn primary" data-act="importPack">Import data pack</button><a class="btn ghost" href="#/guide">How it works</a></div></div>' : "") +
-        '<div class="tiles">' + tiles + "</div>" +
-        '<div class="section-title">In-game Progress menu</div>' +
-        '<div class="card"><div class="row spread"><div><div class="big" style="font-family:var(--display);font-size:2rem;color:var(--cream)">' + avg + '%</div><div class="muted small">' + rowsDone + " of " + rows.length + " categories complete</div></div>" +
-        '<button class="btn" data-act="dashAdd">＋ Add category</button></div>' +
-        (rows.length ? '<div class="stack" style="margin-top:14px">' + rows.map(function (r) {
-          return '<div><div class="row" style="flex-wrap:nowrap"><span style="flex:1;font-weight:700">' + esc(r.name) + "</span>" +
-            '<input class="input" type="number" min="0" inputmode="numeric" style="width:84px;padding:8px" data-in="dashVal" data-id="' + esc(r.id) + '" value="' + esc(r.value) + '" aria-label="' + esc(r.name) + ' value">' +
-            '<span class="muted">/</span><input class="input" type="number" min="0" inputmode="numeric" style="width:84px;padding:8px" data-in="dashMax" data-id="' + esc(r.id) + '" value="' + esc(r.max) + '" aria-label="' + esc(r.name) + ' total">' +
-            '<button class="btn small ghost" data-act="dashDel" data-id="' + esc(r.id) + '" aria-label="Remove ' + esc(r.name) + '">✕</button></div>' +
+        '<div class="section-title">100% completion checklist</div>' +
+        '<div class="card"><div class="row spread"><div><div class="big" style="font-family:var(--display);font-size:2rem;color:var(--cream)">' + avg + '%</div><div class="muted small">' + rowsDone + " of " + rows.length + " requirements met</div></div>" +
+        '<button class="btn" data-act="dashAdd">＋ Add a row</button></div>' +
+        '<div class="stack" style="margin-top:14px">' + rows.map(function (r) {
+          var val = r.auto ? '<strong style="min-width:84px;text-align:right">' + ui.n(r.value) + "</strong>" :
+            '<input class="input" type="number" min="0" inputmode="numeric" style="width:84px;padding:8px" data-in="dashVal" data-id="' + esc(r.id) + '" data-builtin="' + (r.builtIn ? 1 : 0) + '" value="' + esc(r.value) + '" aria-label="' + esc(r.name) + ' value">';
+          var max = r.builtIn ? '<strong style="min-width:48px">' + ui.n(r.max) + "</strong>" :
+            '<input class="input" type="number" min="0" inputmode="numeric" style="width:84px;padding:8px" data-in="dashMax" data-id="' + esc(r.id) + '" value="' + esc(r.max) + '" aria-label="' + esc(r.name) + ' total">';
+          var met = r.max > 0 && r.value >= r.max;
+          return '<div><div class="row" style="flex-wrap:nowrap"><span style="flex:1;font-weight:700">' + esc(r.name) + (met ? ' <span class="pill ok">Done</span>' : "") +
+            (r.auto ? '<div class="muted small" style="font-weight:400">Counted from your ticks</div>' : (r.builtIn ? '<div class="muted small" style="font-weight:400">Enter from the in-game Progress menu</div>' : "")) + "</span>" +
+            val + '<span class="muted">/</span>' + max +
+            (r.builtIn ? "" : '<button class="btn small ghost" data-act="dashDel" data-id="' + esc(r.id) + '" aria-label="Remove ' + esc(r.name) + '">✕</button>') + "</div>" +
             '<div class="bar"><i data-bar="' + esc(r.id) + '" style="width:' + Math.min(100, ui.pct(r.value, r.max)) + '%"></i></div></div>';
-        }).join("") + "</div>" :
-          '<p class="muted" style="margin:12px 0 0">Add each category from the game\'s Progress screen (story, side jobs, activities…) and type in the numbers it shows.</p>') +
-        "</div>" +
+        }).join("") + "</div>" +
+        '<p class="note" style="margin-bottom:0">Targets follow the in-game Progress → Stats → 100% Completion list as reported by players. Add a row for anything else your checklist shows.</p></div>' +
+        '<div class="section-title">Collections</div><div class="tiles" style="margin-top:0">' + tiles + "</div>" +
         (recent.length ? '<div class="section-title">Recently ticked</div><div class="items">' + recent.map(function (x) { return LVF.shared.itemRow(x.it, { showCol: true }); }).join("") + "</div>" : "");
     },
     act: {
@@ -106,9 +108,18 @@
     }
   };
   function dashSet(el, k) {
-    var r = store.prog().dashboard.filter(function (x) { return x.id === el.getAttribute("data-id"); })[0];
+    var id = el.getAttribute("data-id"), v = Math.max(0, Number(el.value) || 0);
+    if (el.getAttribute("data-builtin") === "1") {
+      store.prog().dashVals[id] = v; store.save();
+      var row = store.dashRows().filter(function (x) { return x.id === id; })[0];
+      var b = document.querySelector('[data-bar="' + id + '"]');
+      if (row && b) b.style.width = Math.min(100, ui.pct(row.value, row.max)) + "%";
+      ui.renderDrawer();
+      return;
+    }
+    var r = store.prog().dashboard.filter(function (x) { return x.id === id; })[0];
     if (!r) return;
-    r[k] = Math.max(0, Number(el.value) || 0);
+    r[k] = v;
     store.save();
     var bar = document.querySelector('[data-bar="' + r.id + '"]');
     if (bar) bar.style.width = Math.min(100, ui.pct(r.value, r.max)) + "%";

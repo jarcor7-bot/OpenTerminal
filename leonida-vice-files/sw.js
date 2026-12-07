@@ -1,9 +1,9 @@
 /* Leonida Vice Files service worker: cache the whole app on install, serve it offline. */
-var CACHE = "lvf-v1";
+var CACHE = "lvf-v2";
 var ASSETS = [
   "./", "index.html", "manifest.webmanifest",
   "css/app.css", "fonts/anton.woff2",
-  "js/data.js", "js/store.js", "js/app.js", "js/views-collect.js", "js/views-play.js", "js/views-ref.js",
+  "js/data.js", "js/gta6-data.js", "js/store.js", "js/app.js", "js/views-collect.js", "js/views-play.js", "js/views-ref.js",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-512-maskable.png",
   "icons/skyline.svg", "icons/mapgrid.svg"
 ];

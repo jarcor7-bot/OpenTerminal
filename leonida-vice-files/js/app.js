@@ -118,7 +118,7 @@
     var d = store.data, p = store.prog();
     var counts = {};
     d.collections.forEach(function (c) { var s = store.colStats(c); counts["col/" + c.id] = n(s.done) + " / " + n(s.total); });
-    var rows = p.dashboard;
+    var rows = store.dashRows();
     if (rows.length) counts.home = rows.filter(function (r) { return r.max > 0 && r.value >= r.max; }).length + " / " + rows.length;
     counts.starred = String(Object.keys(p.star).length);
     var total = 0; d.campaigns.forEach(function (c) { total += (c.challenges || []).length; });
@@ -137,9 +137,11 @@
       return '<a href="#/' + key + '" class="' + (cur === key ? "on" : "") + '"><span>' + esc(label) + "</span>" + (c[key] ? "<small>" + esc(c[key]) + "</small>" : "") + "</a>";
     }
     var html = link("garage", "My garage") + link("profile", "Profile & device save") +
-      "<h4>Your playthrough</h4>" + link("home", "Completion dashboard") + link("starred", "Next trip & starred") +
+      "<h4>Your playthrough</h4>" + link("home", "Completion dashboard") +
+      d.collections.filter(function (col) { return col.group === "playthrough"; }).map(function (col) { return link("col/" + col.id, col.name); }).join("") +
+      link("starred", "Next trip & starred") +
       link("planner", "Session planner") + link("challenges", "Custom challenges") + link("journal", "Playthrough journal") +
-      "<h4>Collections</h4>" + d.collections.map(function (col) { return link("col/" + col.id, col.name); }).join("") +
+      "<h4>Collections</h4>" + d.collections.filter(function (col) { return col.group !== "playthrough"; }).map(function (col) { return link("col/" + col.id, col.name); }).join("") +
       "<h4>Reference</h4>" + link("bios", "Character bios") + link("profiles", "Criminal profiles") + link("map", "Offline map") +
       link("guide", "Guide & toolkit") + link("settings", "Display & backups");
     document.getElementById("nav").innerHTML = html;

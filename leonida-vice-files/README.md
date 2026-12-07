@@ -1,15 +1,16 @@
-# Leonida Vice Files: offline collector's companion
+# Leonida Vice Files: offline GTA 6 completion tracker
 
-A standalone, offline rebuild of the "Leonida Vice Files" pocket guide. No account, no server, no network:
-everything runs in the browser and progress is saved on the device.
+A standalone, offline rebuild of the "Leonida Vice Files" pocket guide: a complete GTA 6 tracker with story
+missions, all 480 trading cards and every 100% completion category built in. No account, no server, no
+network: everything runs in the browser and progress is saved on the device.
 
 It's an unofficial fan companion, not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.
 
 ## Two ways to use it
 
 **1. Single file (simplest).** Open `dist/leonida-vice-files.html` in any modern browser: double-click it,
-AirDrop it to a phone, or put it in a cloud-drive folder. Everything is inside that one file (about 240 KB):
-styles, font, icons, scripts and built-in content. It works with no connection, but it can't be "installed"
+AirDrop it to a phone, or put it in a cloud-drive folder. Everything is inside that one file (about 560 KB):
+styles, font, icons, scripts and all the GTA 6 data. It works with no connection, but it can't be "installed"
 as a home-screen app.
 
 **2. Installable app (PWA).** Host this folder on any static web server (GitHub Pages, Netlify, a local
@@ -24,22 +25,46 @@ Android Chrome: menu → Install app).
 
 | Area | Screens |
 |---|---|
-| Your playthrough | Completion dashboard (enter your in-game Progress menu values), Next trip & starred, Session planner, Custom challenges, Playthrough journal |
-| Collections | Card album, Stunts & sports, Robberies & tools, Weapons, Location atlas: search, album/status filters, sort, chapter gating, pagination, stars, notes |
-| Reference | Character bios & lore (chapter-aware contact notes), Criminal profiles, Offline map (your own map image with pan/zoom, pins and custom pins), Guide & toolkit (random target picker, scratchpad), Display & backups |
+| Your playthrough | Completion dashboard (100% checklist that fills itself from your ticks), Story missions, Next trip & starred, Session planner, Custom challenges, Playthrough journal |
+| Collections | Card album, Cocaine Flamingos, Stunts, WAiNK scans, Underwater & treasure, Meteorites, Reading & Book Swaps, Meditations, Playlist posters, Other finds. Each has search, set/status/area filters, sorting, chapter gating, stars, notes and per-set progress |
+| Reference | Character bios & lore (chapter-aware contact notes), Criminal profiles, Offline map (your own map image with pan/zoom and custom pins), Guide & toolkit (random target picker, scratchpad, sources), Display & backups |
 | Yours | My garage, Profile & device save (several playthroughs on one device) |
 
-### Built-in content
+## GTA 6 data
 
-- **8 character dossiers and 9 place/business entries**: setup and background only, written in our own words from
-  publicly released pre-launch material.
-- **32 original custom challenges** across 8 campaigns.
-- Guide text and toolkit.
+| Category | Entries | With a location | 100% target |
+|---|---|---|---|
+| Story missions | 91 (5 chapters) | names only | all |
+| Trading cards | 480 in 18 sets | 461 | 15 complete sets |
+| Cocaine Flamingos | 125 | 14 | destroy 100 |
+| Stunts | 397 (130 jumps, 202 Under the Bridge, 40 Knife Flights, 25 BASE) | 6 | any 300 |
+| WAiNK scans | 100 | 36 | 100 location scans |
+| Underwater & treasure | 33 discoveries, 7 Kenton sets, 99 Gold Doubloons | 4 | 33 discoveries, 5 sets |
+| Reading & Book Swaps | 27 + 7 | 8 | 30 of 34 |
+| Meditations | 10 spots | 2 | 15 completions |
+| Playlist posters | 5 | 0 | both playlists |
+| Meteorites | 29 found so far (total unconfirmed) | 29 | none |
+| Other finds | 43 styles, vehicles, hoops, weapons, curiosities | 43 | none |
 
-### Not built in: collectible lists
+Entries tagged **Unlisted** are real in-game items that the sources don't locate yet. They keep every category
+at its true total so ticking still tracks 100%. Players note where they found each one in My notes, and a data
+pack can fill them in later by reusing the same id.
 
-Collectible lists (the card album, stunts, robberies, weapons and atlas entries) come from a **data pack** you
-import once. See [DATA-PACK.md](DATA-PACK.md) for the format and how to export the lists from the original site.
+Sources, compiled into `js/gta6-data.js` by `tools/gta6_extract.py` and `tools/gta6_build.py`:
+
+- [Gfinity: All Collectible Cards Guide](https://www.gfinityesports.com/article/gta-6-all-collectible-cards-guide-sets-locations-100-rules): 17 card sets, 456 cards
+- [Gfinity: Complete Mission List](https://www.gfinityesports.com/article/gta-6-complete-mission-list-and-story-recap): mission names and chapters only
+- [The Big Lead: GTA 6 collectibles guide](https://www.thebiglead.com/gta-6-collectibles-guide-cards-styles-meteorite-chunks-landmark-scans/): Los Santos Pounders cards and the other located finds
+- [GTADB: GTA 6 Collectibles Guide](https://gtadb.net/articles/gta-6-collectibles-guide/): category totals and 100% thresholds only (no entries copied, per the site's content signals)
+
+Game8 was not used: its robots.txt blocks Claude's crawlers. Locations are community-reported and may be
+imprecise. To regenerate, save the three Gfinity/Big Lead pages as text and run:
+
+```sh
+python3 -I tools/gta6_extract.py gfinity-cards.txt biglead.txt raw.json
+python3 -I tools/gta6_build.py raw.json gfinity-missions.txt js/gta6-data.js
+node tools/build-single.js
+```
 
 ## Where data lives
 
@@ -60,6 +85,7 @@ the app also runs from `file://`.
 index.html              app shell
 css/app.css             styles
 js/data.js              built-in content (characters, lore, challenges, guide)
+js/gta6-data.js         generated GTA 6 missions, collectibles and 100% checklist
 js/store.js             persistence, data-pack merge, backups
 js/app.js               router, drawer, sheet, helpers
 js/views-*.js           screens

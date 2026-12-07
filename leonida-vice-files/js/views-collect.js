@@ -7,6 +7,11 @@
 
   function col(id) { return store.data.collections.filter(function (c) { return c.id === id; })[0]; }
   function colOf(item) { return col(item._col); }
+  function sourceName(id) {
+    var s = (store.data.sources || []).filter(function (x) { return x.id === id; })[0];
+    return s ? s.name : "";
+  }
+  function isUnlisted(it) { return (it.tags || []).indexOf("Unlisted") >= 0; }
   function line(parts) { return parts.filter(function (x) { return x != null && x !== ""; }).join(" · "); }
 
   /* ---------------- Shared item row + detail ---------------- */
@@ -23,6 +28,7 @@
       '<div class="item-body"><div class="item-title">' + esc(it.name) + "</div>" +
       (sub1 ? '<div class="item-sub">' + esc(sub1) + "</div>" : "") +
       (sub2 ? '<div class="item-sub">' + esc(sub2) + "</div>" : "") + extra +
+      ((it.tags || []).length ? '<div class="row" style="gap:6px;margin-top:6px">' + it.tags.map(function (t) { return '<span class="pill' + (t === "Missable" ? " warm" : "") + '">' + esc(t) + "</span>"; }).join("") + "</div>" : "") +
       (store.prog().notes[it.id] ? '<div class="note">✎ ' + esc(store.prog().notes[it.id].slice(0, 90)) + "</div>" : "") +
       "</div>" +
       '<button class="star' + (star ? " on" : "") + '" data-act="toggleStar" data-id="' + esc(it.id) + '" aria-label="' + (star ? "Unstar" : "Star") + " " + esc(it.name) + '">' + (star ? "★" : "☆") + "</button>" +
@@ -36,7 +42,8 @@
     var img = ui.safeImg(it.image);
     var rows = [["Collection", c && c.name], [c && c.setLabel ? c.setLabel : "Set", it.set], ["Area", it.area], ["Place", it.place],
       ["Detail", it.detail], ["Colour", it.color || it.colour], [store.data.meta.chapterLabel || "Chapter", it.chapter],
-      ["Map", it.x != null && it.y != null ? Math.round(it.x) + ", " + Math.round(it.y) : ""]]
+      ["Map", it.x != null && it.y != null ? Math.round(it.x) + ", " + Math.round(it.y) : ""],
+      ["Source", sourceName(it.src)]]
       .filter(function (r) { return r[1] != null && r[1] !== ""; });
     var html = '<div class="row" style="gap:14px;align-items:flex-start">' +
       (c && c.thumb === "card" ? '<div class="thumb" style="width:110px">' + ui.cardArt(it, c) + "</div>" : "") +
@@ -100,6 +107,9 @@
     if (st.status === "done" && !p.done[it.id]) return false;
     if (st.status === "star" && !p.star[it.id]) return false;
     if (st.status === "notes" && !p.notes[it.id]) return false;
+    if (st.status === "located" && isUnlisted(it)) return false;
+    if (st.status === "unlisted" && !isUnlisted(it)) return false;
+    if (st.status === "missable" && (it.tags || []).indexOf("Missable") < 0) return false;
     if (words.length) {
       var hay = [it.name, it.set, it.area, it.place, it.detail, it.notes, it.color, it.colour, (it.tags || []).join(" "), p.notes[it.id]].join(" ").toLowerCase();
       for (var i = 0; i < words.length; i++) if (hay.indexOf(words[i]) < 0) return false;
@@ -141,14 +151,15 @@
       c.items.forEach(function (it) { if (it.set && sets.indexOf(it.set) < 0) sets.push(it.set); });
       var hasChapters = c.items.some(function (it) { return it.chapter; });
       return '<div class="chips" style="margin-bottom:12px">' + others + "</div>" +
-        '<div class="row" style="flex-wrap:nowrap">' +
         '<input class="input" type="search" data-in="colSearch" data-col="' + esc(c.id) + '" value="' + esc(st.q) + '" placeholder="⌕  Search a name, colour, place or note" aria-label="Search">' +
-        '<button class="btn" data-act="guideNotes" data-col="' + esc(c.id) + '" style="flex:none">Guide notes</button></div>' +
+        '<div class="row" style="margin-top:10px">' +
+        '<button class="btn" data-act="guideNotes" data-col="' + esc(c.id) + '" style="flex:none">Guide notes</button>' +
+        (sets.length > 1 ? '<button class="btn" data-act="setProgress" data-col="' + esc(c.id) + '" style="flex:none">' + esc(c.setLabel || "Set") + "s</button>" : "") + "</div>" +
         '<div class="grid2">' +
         (sets.length ? '<label class="field"><span class="label">' + esc(c.setLabel ? c.setLabel : "Collection") + '</span><select class="input" data-in="colSet" data-col="' + esc(c.id) + '"><option value="">All ' + esc((c.setLabel || "collection").toLowerCase()) + "s</option>" +
           sets.map(function (s) { return '<option' + (s === st.set ? " selected" : "") + ">" + esc(s) + "</option>"; }).join("") + "</select></label>" : "") +
         '<label class="field"><span class="label">Status</span><select class="input" data-in="colStatus" data-col="' + esc(c.id) + '">' +
-        [["all", "All entries"], ["todo", "Still to find"], ["done", "Done"], ["star", "Starred"], ["notes", "With my notes"]].map(function (o) {
+        [["all", "All entries"], ["todo", "Still to find"], ["done", "Done"], ["star", "Starred"], ["notes", "With my notes"], ["located", "With a location"], ["unlisted", "Unlisted slots"], ["missable", "Missable"]].map(function (o) {
           return '<option value="' + o[0] + '"' + (o[0] === st.status ? " selected" : "") + ">" + o[1] + "</option>";
         }).join("") + "</select></label>" +
         '<label class="field"' + (sets.length ? ' style="grid-column:1/-1"' : "") + '><span class="label">Sort</span><select class="input" data-in="colSort" data-col="' + esc(c.id) + '">' +
@@ -183,10 +194,30 @@
         ui.refreshResults();
         document.getElementById("results").scrollIntoView({ block: "start" });
       },
+      setProgress: function (el) {
+        var c = col(el.getAttribute("data-col")), p = store.prog(), sets = {}, order = [];
+        c.items.forEach(function (it) {
+          var k = it.set || "Other";
+          if (!sets[k]) { sets[k] = { n: 0, d: 0 }; order.push(k); }
+          sets[k].n++; if (p.done[it.id]) sets[k].d++;
+        });
+        var complete = order.filter(function (k) { return sets[k].d === sets[k].n; }).length;
+        ui.openSheet('<div class="eyebrow">' + esc(c.name) + "</div><h2>" + esc(c.setLabel || "Set") + ' progress</h2><p class="muted">' + complete + " of " + order.length + " complete</p>" +
+          '<div class="stack">' + order.map(function (k) {
+            var x = sets[k];
+            return '<div data-act="pickSet" data-col="' + esc(c.id) + '" data-set="' + esc(k) + '" style="cursor:pointer"><div class="row spread"><strong>' + esc(k) + "</strong><span" + (x.d === x.n ? ' class="pill ok"' : ' class="muted"') + ">" + x.d + " / " + x.n + '</span></div><div class="bar"><i style="width:' + ui.pct(x.d, x.n) + '%"></i></div></div>';
+          }).join("") + '</div><p class="note">Tap a ' + esc((c.setLabel || "set").toLowerCase()) + " to show only its entries.</p>");
+      },
+      pickSet: function (el) {
+        var st = cs(el.getAttribute("data-col"));
+        st.set = el.getAttribute("data-set"); st.page = 1;
+        ui.closeSheet(); ui.render({ keepScroll: true });
+      },
       guideNotes: function (el) {
         var c = col(el.getAttribute("data-col"));
         ui.openSheet('<div class="eyebrow">Guide notes</div><h2>' + esc(c.name) + '</h2><p style="white-space:pre-wrap">' + esc(c.guideNotes || "No guide notes for this collection.") + "</p>" +
-          (store.packInfo ? '<p class="note">Data: ' + esc(store.packInfo.name) + "</p>" : ""));
+          ((c.sources || []).length ? '<p class="note">Sources: ' + esc(c.sources.map(sourceName).filter(Boolean).join("; ")) + "</p>" : "") +
+          (store.packInfo ? '<p class="note">Data pack: ' + esc(store.packInfo.name) + "</p>" : ""));
       }
     },
     input: {

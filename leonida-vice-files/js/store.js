@@ -20,7 +20,7 @@
     return {
       done: {}, star: {}, notes: {},
       charNotes: {}, challenges: {},
-      dashboard: [], garage: [], journal: [], profiles: [],
+      dashboard: [], dashVals: {}, garage: [], journal: [], profiles: [],
       planner: { title: "", budget: 120, items: [] },
       pins: [], toolkit: "", seen: {}
     };
@@ -121,6 +121,7 @@
   }
   function mergeData(base, pack) {
     var out = clone(base);
+    out.sources = out.sources || [];
     if (!pack) return out;
     out.meta = Object.assign(out.meta, pack.meta || {});
     mergeById(out.collections, pack.collections, function (a, b) {
@@ -178,7 +179,15 @@
   function loadData() {
     return kv.get("pack").then(function (pack) {
       packInfo = pack ? { name: (pack.meta && pack.meta.name) || "Imported data pack", importedAt: pack._importedAt || null } : null;
-      data = prepare(mergeData(window.LVF_DATA, pack));
+      var base = window.LVF_DATA;
+      if (window.LVF_GTA6) {
+        base = Object.assign({}, base, {
+          collections: window.LVF_GTA6.collections,
+          dashboard: window.LVF_GTA6.dashboard,
+          sources: window.LVF_GTA6.sources
+        });
+      }
+      data = prepare(mergeData(base, pack));
       return data;
     });
   }
@@ -202,6 +211,31 @@
     var p = prog(), done = 0;
     c.items.forEach(function (it) { if (p.done[it.id]) done++; });
     return { done: done, total: c.items.length };
+  }
+
+  /* ---------------- Completion dashboard ---------------- */
+  function colById(id) { return data.collections.filter(function (c) { return c.id === id; })[0]; }
+  function autoValue(row) {
+    var a = row.auto, p = prog();
+    if (!a) return null;
+    if (a.completeSets) {
+      var c = colById(a.completeSets); if (!c) return 0;
+      var sets = {};
+      c.items.forEach(function (it) { var k = it.set || ""; sets[k] = sets[k] || { n: 0, d: 0 }; sets[k].n++; if (p.done[it.id]) sets[k].d++; });
+      return Object.keys(sets).filter(function (k) { return sets[k].n && sets[k].d === sets[k].n; }).length;
+    }
+    var col = colById(a.col); if (!col) return 0;
+    return col.items.filter(function (it) { return (!a.set || it.set === a.set) && p.done[it.id]; }).length;
+  }
+  /* Built-in checklist rows (from the data) followed by rows the player added. */
+  function dashRows() {
+    var p = prog();
+    var builtIn = (data.dashboard || []).map(function (r) {
+      var v = autoValue(r);
+      return { id: r.id, name: r.name, max: r.max, auto: !!r.auto, builtIn: true,
+        value: v != null ? v : Number(p.dashVals[r.id] || 0) };
+    });
+    return builtIn.concat(p.dashboard.map(function (r) { return Object.assign({ builtIn: false }, r); }));
   }
 
   /* ---------------- Backup ---------------- */
@@ -234,7 +268,7 @@
     onSave: function (fn) { listeners.push(fn); },
     save: save, uid: uid, today: today, kv: kv,
     loadData: loadData, importPack: importPack, removePack: removePack, validatePack: validatePack,
-    profile: profile, prog: prog,
+    profile: profile, prog: prog, dashRows: dashRows,
     isDone: isDone, setDone: setDone, isStar: isStar, setStar: setStar, colStats: colStats,
     exportBackup: exportBackup, importBackup: importBackup, resetProfile: resetProfile,
     addProfile: addProfile, deleteProfile: deleteProfile,

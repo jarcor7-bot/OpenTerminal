@@ -197,6 +197,9 @@
         '<div class="section-title">Scratchpad</div>' +
         '<label class="field"><span class="sr-only">Scratchpad</span><textarea class="input" style="min-height:140px" data-in="tPad" placeholder="Codes, combos, routes, shopping lists. Saved automatically.">' + esc(store.prog().toolkit || "") + "</textarea></label>" +
         '<p class="note">Saved on this device with the current playthrough.</p>' +
+        '<div class="section-title">Sources &amp; credits</div><div class="card"><p class="muted" style="margin-top:0">The built-in GTA 6 data was compiled from these public guides. Locations are community-reported. Look the originals up for photos and full walkthroughs.</p><ul style="margin:0;padding-left:20px">' +
+        (d.sources || []).map(function (s) { return '<li style="margin:6px 0">' + esc(s.name) + '<br><span class="small muted" style="word-break:break-all">' + esc(s.url) + "</span></li>"; }).join("") +
+        '</ul><p class="note">Character and place dossiers are written from Rockstar\'s public pre-release material. Unofficial fan companion, not affiliated with Rockstar Games or Take-Two Interactive.</p></div>' +
         d.guide.map(function (g) {
           return '<div class="section-title">' + esc(g.title) + '</div><div class="card"><ul style="margin:0;padding-left:20px">' +
             (Array.isArray(g.body) ? g.body : [g.body]).map(function (b) { return '<li style="margin:6px 0">' + esc(b) + "</li>"; }).join("") + "</ul></div>";
@@ -219,23 +222,18 @@
   /* ---------------- Display & backups ---------------- */
   function templatePack() {
     return {
-      meta: { name: "My Leonida data pack", version: 1, chapters: 8, chapterLabel: "Chapter" },
+      meta: { name: "My Leonida corrections" },
       collections: [
-        { id: "cards", items: [
-          { id: "card-example-1", name: "Example Card (White)", set: "Album #1", area: "Example Area", place: "Example Place", detail: "on the table by the window", color: "White", chapter: 1, x: 42.5, y: 61.2, notes: "Replace these example entries with real ones." }
+        { id: "flamingos", items: [
+          { id: "flamingo-u1", name: "Cocaine Flamingo · Example Area", area: "Example Area", detail: "Replace an Unlisted slot by reusing its id, so ticks already on it carry over.", x: 42.5, y: 61.2 }
         ] },
-        { id: "stunts", items: [{ id: "stunt-example-1", name: "Example Jump", area: "Example Area", detail: "Ramp at the end of the pier", x: 50, y: 50 }] },
-        { id: "robberies", items: [] },
-        { id: "weapons", items: [] },
-        { id: "locations", items: [] }
-      ],
-      characters: [
-        { id: "lucia", contacts: [{ chapter: 2, text: "Example: a contact note that only shows once Chapter 2 is reached." }] }
+        { id: "cards", items: [
+          { id: "card-los-santos-pounders-u1", name: "Example Name (Silver)", set: "Los Santos Pounders", area: "Example Area", detail: "Where it is", color: "Silver" }
+        ] }
       ],
       profiles: [
         { id: "profile-example-1", name: "Example Name", alias: "Example Crew", turf: "Example Area", threat: "3", known: "What they are known for." }
-      ],
-      dashboard: []
+      ]
     };
   }
   LVF.views.settings = {
@@ -254,9 +252,9 @@
 
         '<div class="section-title">Data pack</div><div class="card">' +
         (pi ? "<h3>" + esc(pi.name) + '</h3><p class="muted" style="margin:0 0 6px">Imported ' + esc(ui.fmtDate(pi.importedAt)) + " · " + ui.n(count) + " collectible entries</p>" :
-          '<h3>Built-in starter pack only</h3><p class="muted" style="margin:0 0 6px">Character dossiers, places, challenges and the guide are built in. Collectible lists need a data pack.</p>') +
+          '<h3>Built-in GTA 6 data</h3><p class="muted" style="margin:0 0 6px">Missions, cards and every 100% category are built in. Import a data pack only to add or correct entries.</p>') +
         '<ul class="small muted" style="padding-left:18px">' + d.collections.map(function (c) { return "<li>" + esc(c.name) + ": " + ui.n(c.items.length) + "</li>"; }).join("") + "</ul>" +
-        '<div class="row"><button class="btn primary" data-act="importPack">' + (pi ? "Replace data pack" : "Import data pack") + "</button>" +
+        '<div class="row"><button class="btn primary" data-act="importPack">' + (pi ? "Replace data pack" : "Import a data pack") + "</button>" +
         '<button class="btn" data-act="packTemplate">Download pack template</button>' +
         (pi ? '<button class="btn ghost danger" data-act="packRemove">Remove pack</button>' : "") + "</div>" +
         '<p class="note">Progress is stored by entry id, so replacing a pack with an updated version keeps your ticks, stars and notes.</p></div>' +

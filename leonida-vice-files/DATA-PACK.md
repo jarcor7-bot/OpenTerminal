@@ -1,8 +1,9 @@
 # Data pack format
 
-Collectible lists (cards, stunts, robberies, weapons, location atlas) are not built into the app.
-They come from a **data pack**: one JSON file that you import from **Display & backups → Import data pack**.
-The pack is stored in the browser's IndexedDB on that device and works offline from then on.
+The GTA 6 missions and collectibles are built into the app. A **data pack** is an optional JSON file that adds
+or corrects entries, for example filling in an Unlisted slot once you know where it is. Import it from
+**Display & backups → Import a data pack**. The pack is stored in the browser's IndexedDB on that device and
+works offline from then on.
 
 Progress (ticks, stars, notes) is stored by each entry's `id`, separately from the pack. Importing a newer
 version of a pack keeps your progress, as long as the ids stay the same.
@@ -32,8 +33,13 @@ is added.
 
 ## `collections`
 
-The built-in collection ids are `cards`, `stunts`, `robberies`, `weapons` and `locations`. Give `items` for
-the ones you want to fill. A collection with a new id becomes a new collection in the menu.
+The built-in collection ids are `missions`, `cards`, `flamingos`, `stunts`, `waink`, `underwater`, `meteorites`,
+`reading`, `meditations`, `posters` and `extras`. Giving `items` for a collection **replaces its whole list**, so
+start from the existing entries (see `js/gta6-data.js`) when correcting one. A collection with a new id becomes
+a new collection in the menu.
+
+To locate an Unlisted slot, keep its id (for example `flamingo-u15`) and drop the `Unlisted` tag; progress
+already ticked on that slot carries over.
 
 ```json
 {
@@ -96,18 +102,3 @@ The built-in character ids are `lucia`, `jason`, `cal`, `brian`, `boobie`, `dreq
 ## `campaigns` (Custom challenges)
 
 `{ "id", "name", "blurb", "challenges": [ { "id", "title", "brief", "steps": [], "minutes", "difficulty": 1–3 } ] }`
-
-## Getting the data out of the original ChatGPT site
-
-The original guide was built with ChatGPT's site builder and sits behind a ChatGPT login, so its data can't be
-downloaded automatically. If you can still edit it, open the site, choose **Ask or edit**, and paste:
-
-> Add a button to Display & backups called "Export data pack". When pressed, it downloads one JSON file that
-> contains every collectible in the guide, in this shape:
-> `{"meta":{"name":"Leonida Vice Files data","chapters":<number of story chapters>},"collections":[{"id":"cards","items":[...]},{"id":"stunts","items":[...]},{"id":"robberies","items":[...]},{"id":"weapons","items":[...]},{"id":"locations","items":[...]}],"characters":[{"id":"<id>","contacts":[{"chapter":<n>,"text":"..."}]}],"profiles":[...]}`.
-> Each item has: id (the same stable id the site uses for progress), name, set (album or sub-collection),
-> area, place, detail, color, chapter (first chapter it is available), x and y (map position as 0–100
-> percentages of the embedded map image), notes and tags. Include every item, not a sample.
-
-Import the file it gives you. If the site also has an "Export map" option, or you can save its embedded map
-picture, load that image on the **Offline map** screen so the x / y positions line up.
