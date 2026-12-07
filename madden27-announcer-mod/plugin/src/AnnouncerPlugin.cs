@@ -4,8 +4,11 @@
 // When the mod manager launches the game, this plugin waits for a supported
 // game process and loads the read-only probe DLL into it. Nothing else yet.
 //
-// The launch pattern (ExecutionAction + LoadLibraryW in the game process)
-// follows Ace's MIT-licensed MMC plugins: https://github.com/ArtVsTheWorld/DynastyCOT
+// The launch pattern (ExecutionAction + LoadLibraryW in the game process) is the
+// standard Frosty/MMC plugin shape, also seen in Ace's MMC plugins
+// (https://github.com/ArtVsTheWorld/DynastyCOT). Those are read as a reference
+// only; this file is written independently. The Frosty plugin API itself is
+// what it is: any plugin must use ExecutionAction to be loaded.
 //
 // Written in C# 5 so the compiler built into Windows (.NET Framework 4) can build
 // it: no string interpolation, no "?." and no expression-bodied members.

@@ -161,7 +161,10 @@ milestone 4 can become "announcer plugin" instead of data edits.
 ### How Ace's runtime plugins work (from public source)
 
 Source read: [ArtVsTheWorld/BeyondTheField @ 340f707](https://github.com/ArtVsTheWorld/BeyondTheField/commit/340f70780a8880e420335feb1f7d00d32693da42),
-another of Ace's College Football 27 mods (MIT licensed; reusable with credit).
+another of Ace's College Football 27 mods. **No license:** the repository is
+public to read, but carries no license granting reuse, so treat it as a
+reference only and ask Ace before copying any of it. (The MIT file in his
+repositories covers a separate project, Ace's CFB Toolkit, not these mods.)
 
 - **MMC is a Frosty-based mod manager.** Its plugins are ordinary Frosty
   plugins: C# DLLs built against `FrostyCore.dll` and `FrostySdk.dll` that
@@ -182,17 +185,19 @@ setup is theirs and outside this project. This project contains nothing that
 deals with anti-cheat, and every part of it is for offline modes only. Taking a
 modded game online risks the EA account.
 
-## 9. Blueprint: how Gameday Atmosphere works (and what an announcer plugin would copy)
+## 9. Blueprint: how Gameday Atmosphere works (and what an announcer plugin would learn from)
 
 Source read: [ArtVsTheWorld/DynastyCOT @ bef29fe](https://github.com/ArtVsTheWorld/DynastyCOT/tree/bef29fe9f6da128ee019237d3bdfe2f3e2fbcfc2/Modules/GamedayAtmosphere),
-`Modules/GamedayAtmosphere` (MIT). It never touches commentary, but every
-piece an announcer plugin needs has a working crowd equivalent here.
+`Modules/GamedayAtmosphere`. **No license** (see section 8): read it to
+understand the approach, but do not copy its code or its address tables without
+Ace's permission. It never touches commentary, but every piece an announcer
+plugin needs has a working crowd equivalent here.
 
 | Piece | How Gameday Atmosphere does it (College Football 27) | Announcer equivalent for Madden 27 |
 |---|---|---|
 | **Getting in** | MMC/Frosty `ExecutionAction` plugin, then a loader puts a native DLL into the game (`Source/MmcPlugin.cs`, `ManagedRuntimeLoader.cs`) | Same; built as the step 2 load test in `plugin/` |
 | **Reading the game** | About 100 fixed addresses in `Source/GameBindings.h`: match, clock, down, offense, turnover, sack/fumble checks, play stats, ball state, pause, replay. It calls the game's own getter functions and checks their bytes before each use | The same kind of addresses, found again in `Madden27.exe`. CFB and Madden share code, so the names are a map of what to look for, but **every address will differ** |
-| **Spotting plays** | A rules layer turns polled state into events: long catch (20+ yds), long run (15+), sack, interception, forced fumble, 4th-down conversion, goal-line stop, blocked FG, truck/hurdle/juke/spin/hit stick, overtime events (`LiveReactions.h`, `ExcitementRules.h`). It ignores pause, replay and sim, and fires each play only once | Reuse the logic and thresholds almost as is. This is the most portable part |
+| **Spotting plays** | A rules layer turns polled state into events: long catch (20+ yds), long run (15+), sack, interception, forced fumble, 4th-down conversion, goal-line stop, blocked FG, truck/hurdle/juke/spin/hit stick, overtime events (`LiveReactions.h`, `ExcitementRules.h`). It ignores pause, replay and sim, and fires each play only once | Our own implementation of the same idea, written from the design, not copied. The thresholds are just football facts (20 yards, etc.) and ours to reuse |
 | **Making sound** | No new audio. It builds the game's own `Trigger_AreaReaction` event with a `reacType` number and sends it to the game's sound entity (`ReactionAudioRuntime.h`). The numbers (catch+ = 17–19, sack+ = 57–59, rushing TD+ = 73–75...) were mapped **by listening tests**, 84 tested and 80 audible (`docs/REACTION-AUDIO-CATALOG.md`) | Find the commentary system's own trigger event, then map its line or situation IDs the same way, by listening |
 | **Mixing** | Builds its own presets for the game's mixer and sets gains on named groups such as `Chants/Response` (`AttendanceMixer.h`, `ChantMixerPreset.h`) | **Probably the easiest first win:** if commentary is a group in the same mixer, raise it on big calls and lower crowd and filler under it |
 | **Surviving patches** | Every EA patch can move every address. `docs/UPDATING-THE-GAME.md` describes re-checking against a snapshot of the running game, because the executable on disk is protected | The same ongoing work, every patch |
@@ -227,15 +232,16 @@ sections 1 to 7 apply as written. What differs:
   visiting crowd, neutral sites, postseason. Gameday Atmosphere already tracks
   all of these for the crowd; the announcer tiers in section 3 can use the same
   signals.
-- **Runtime plugin (level C) head start:** Ace has already found and verified
-  the College Football 27 addresses for the clock, down, offense, turnovers,
-  sacks, fumbles, play stats, ball state, pause and replay
-  (`Modules/GamedayAtmosphere/Source/GameBindings.h` in DynastyCOT, MIT). For
-  CFB27, step 3 of the plugin road map becomes *reuse and verify* instead of
-  *find from scratch*, which makes CFB27 the faster route to a working
-  announcer plugin. Those addresses are tied to the game update they were made
-  for. Check each one against your game's build (the probe logs it) before
-  relying on it, and credit Ace.
+- **Runtime plugin (level C), a known starting point:** Ace's
+  `Modules/GamedayAtmosphere/Source/GameBindings.h` in DynastyCOT shows that the
+  College Football 27 addresses for the clock, down, offense, turnovers, sacks,
+  fumbles, play stats, ball state, pause and replay have been located for his
+  build. That proves the data is findable and roughly where to look, which is
+  why CFB27 is likely the faster route. But **that file has no license** (see
+  section 8): it cannot simply be lifted. Either ask Ace for permission to use
+  his addresses, or find them independently. Any address is tied to the game
+  update it was made for and must be checked against your build (the probe logs
+  it) before being relied on.
 - **Living next to Ace's mods:** many CFB27 players run Gameday Atmosphere. An
   announcer plugin must leave the crowd mixer groups and crowd events alone and
   work only on commentary, so the two mods don't fight.
