@@ -182,3 +182,33 @@ can get the account flagged, and this project will not try to get around it.
 Level C goes ahead only if the game, in the offline modes we target, accepts
 injected plugins as it is (for example, because other Madden 27 runtime mods
 already work).
+
+## 9. Blueprint: how Gameday Atmosphere works (and what an announcer plugin would copy)
+
+Source read: [ArtVsTheWorld/DynastyCOT @ bef29fe](https://github.com/ArtVsTheWorld/DynastyCOT/tree/bef29fe9f6da128ee019237d3bdfe2f3e2fbcfc2/Modules/GamedayAtmosphere),
+`Modules/GamedayAtmosphere` (MIT). It never touches commentary, but every
+piece an announcer plugin needs has a working crowd equivalent here.
+
+| Piece | How Gameday Atmosphere does it (College Football 27) | Announcer equivalent for Madden 27 |
+|---|---|---|
+| **Getting in** | MMC/Frosty `ExecutionAction` plugin, then a loader puts a native DLL into the game (`Source/MmcPlugin.cs`, `ManagedRuntimeLoader.cs`) | Same, but only if section 8's anti-cheat check passes |
+| **Reading the game** | About 100 fixed addresses in `Source/GameBindings.h`: match, clock, down, offense, turnover, sack/fumble checks, play stats, ball state, pause, replay. It calls the game's own getter functions and checks their bytes before each use | The same kind of addresses, found again in `Madden27.exe`. CFB and Madden share code, so the names are a map of what to look for, but **every address will differ** |
+| **Spotting plays** | A rules layer turns polled state into events: long catch (20+ yds), long run (15+), sack, interception, forced fumble, 4th-down conversion, goal-line stop, blocked FG, truck/hurdle/juke/spin/hit stick, overtime events (`LiveReactions.h`, `ExcitementRules.h`). It ignores pause, replay and sim, and fires each play only once | Reuse the logic and thresholds almost as is. This is the most portable part |
+| **Making sound** | No new audio. It builds the game's own `Trigger_AreaReaction` event with a `reacType` number and sends it to the game's sound entity (`ReactionAudioRuntime.h`). The numbers (catch+ = 17–19, sack+ = 57–59, rushing TD+ = 73–75...) were mapped **by listening tests**, 84 tested and 80 audible (`docs/REACTION-AUDIO-CATALOG.md`) | Find the commentary system's own trigger event, then map its line or situation IDs the same way, by listening |
+| **Mixing** | Builds its own presets for the game's mixer and sets gains on named groups such as `Chants/Response` (`AttendanceMixer.h`, `ChantMixerPreset.h`) | **Probably the easiest first win:** if commentary is a group in the same mixer, raise it on big calls and lower crowd and filler under it |
+| **Surviving patches** | Every EA patch can move every address. `docs/UPDATING-THE-GAME.md` describes re-checking against a snapshot of the running game, because the executable on disk is protected | The same ongoing work, every patch |
+| **Testing** | Large C++/C# test suite for the rules; the sound itself is only checked by listening in game | Same: rules tested on any computer, sound by ear |
+
+**Plugin road map, if it's allowed:**
+1. Do the anti-cheat check (section 8). Stop if it fails.
+2. Load a do-nothing plugin into Madden 27 offline and write a log line.
+3. Find the clock, down, score and play result in `Madden27.exe`, and log them.
+4. Port the play-spotting rules and log events without changing anything.
+5. Find the commentary group in the mixer and drive its gain from the tiers in
+   section 3.
+6. Only after that: commentary trigger events, priority and line choice.
+
+Steps 3, 5 and 6 need reverse engineering of the game on a Windows PC (a
+disassembler and a debugger, working on a snapshot of the running game). That
+is a large, ongoing effort: Gameday Atmosphere has been through dozens of
+releases.
