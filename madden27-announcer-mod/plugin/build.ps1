@@ -1,7 +1,9 @@
-# Builds and (optionally) installs the Madden 27 announcer load-test plugin.
+# Builds and (optionally) installs the announcer load-test plugin (Madden 27 / College Football 27).
 # Run on your Windows PC from this folder:
 #   powershell -ExecutionPolicy Bypass -File .\build.ps1 -FrostyFolder "C:\Path\To\Frosty" -Install
-# -FrostyFolder is the folder containing FrostyModManager.exe, FrostyCore.dll and FrostySdk.dll.
+# -FrostyFolder is your mod manager's folder: the one containing FrostyCore.dll and FrostySdk.dll
+# (Frosty Mod Manager for Madden 27, MMC / MMCModManager.exe for College Football 27).
+# Run it once per mod manager if you use both.
 param(
     [Parameter(Mandatory = $true)][string]$FrostyFolder,
     [switch]$Install
@@ -14,7 +16,7 @@ $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (-not (Test-Path $csc)) { throw "C# compiler not found at $csc. Install .NET Framework 4.8 from Microsoft." }
 foreach ($name in 'FrostyCore.dll', 'FrostySdk.dll') {
     if (-not (Test-Path (Join-Path $FrostyFolder $name))) {
-        throw "$name not found in $FrostyFolder. Use the folder that contains FrostyModManager.exe."
+        throw "$name not found in $FrostyFolder. Use the folder that contains FrostyModManager.exe or MMCModManager.exe."
     }
 }
 
@@ -42,7 +44,7 @@ Write-Host "Built $out"
 if ($Install) {
     $plugins = Join-Path $FrostyFolder 'Plugins'
     if (-not (Test-Path $plugins)) { throw "No Plugins folder in $FrostyFolder." }
-    if (Get-Process -Name 'FrostyModManager' -ErrorAction SilentlyContinue) { throw 'Close Frosty Mod Manager first.' }
+    if (Get-Process -Name 'FrostyModManager', 'MMCModManager' -ErrorAction SilentlyContinue) { throw 'Close the mod manager (Frosty Mod Manager / MMC) first.' }
     Copy-Item (Join-Path $out 'MaddenAnnouncer.dll') $plugins -Force
     New-Item -ItemType Directory -Force (Join-Path $plugins 'MaddenAnnouncer') | Out-Null
     Copy-Item (Join-Path $out 'MaddenAnnouncer\MaddenAnnouncerProbe.dll') (Join-Path $plugins 'MaddenAnnouncer') -Force

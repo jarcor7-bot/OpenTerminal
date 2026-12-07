@@ -1,6 +1,7 @@
-# Madden 27 announcer reaction mod
+# Announcer reaction mod: Madden 27 and College Football 27
 
-Makes Madden 27's own announcer lines react to the game like a broadcast: the
+Makes the game's own announcer lines react like a broadcast, in Madden 27 and
+College Football 27 (same engine, same tools): the
 plays that change the game get called instantly and with full energy, routine
 snaps stay calm, and filler sits underneath. It uses only the game's existing
 commentary, and only for **PC, offline modes**.
@@ -12,7 +13,8 @@ commentary, and only for **PC, offline modes**.
 - `config/reactions.toml`: the tuning rules (one category per tier).
 - `tools/announcer_tool.py`: the audio pipeline.
 - [plugin/](plugin/README.md): step 2 of the runtime plugin, a load test
-  that proves code can run inside Madden 27 through Frosty Mod Manager.
+  that proves code can run inside the game through Frosty Mod Manager
+  (Madden 27) or MMC (College Football 27).
 
 ## What the pipeline does
 

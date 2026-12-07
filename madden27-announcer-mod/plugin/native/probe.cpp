@@ -1,6 +1,6 @@
-// Madden 27 announcer mod: step 2 load probe.
+// Announcer reaction mod (Madden 27 / College Football 27): step 2 load probe.
 //
-// Proves that native code can run inside Madden 27 (offline, with mods) and
+// Proves that native code can run inside the game (offline, with mods) and
 // records the facts needed for step 3. It is strictly read-only: no hooks, no
 // writes to game memory, no calls into game code. It writes probe.log beside
 // this DLL, then a heartbeat every minute for ten minutes so a crash or an
@@ -95,7 +95,7 @@ DWORD WINAPI run(void*) {
     char exeUtf8[MAX_PATH * 4] = "";
     WideCharToMultiByte(CP_UTF8, 0, exe, -1, exeUtf8, sizeof exeUtf8, nullptr, nullptr);
 
-    writeLine("==== Madden 27 announcer probe started (read-only; no hooks) ====");
+    writeLine("==== Announcer probe started (read-only; no hooks) ====");
     writeFormat("Game executable: %s", exeUtf8);
     writeFormat("Process id %lu, probe thread %lu.", GetCurrentProcessId(), GetCurrentThreadId());
     describeImage(GetModuleHandleW(nullptr));

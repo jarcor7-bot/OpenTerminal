@@ -1,6 +1,7 @@
 # Announcer reaction design
 
-**Goal:** make Madden 27's existing announcer lines react to the game the way a
+**Goal:** make the existing announcer lines in Madden 27 and College Football 27
+react to the game the way a
 real broadcast does: instant and loud on the plays that change the game, calm on
 routine snaps, quiet when nothing is happening. No new voice lines; only the
 game's own commentary, retimed, re-levelled and (where the data allows)
@@ -211,3 +212,30 @@ Steps 3, 5 and 6 need reverse engineering of the game on a Windows PC (a
 disassembler and a debugger, working on a snapshot of the running game). That
 is a large, ongoing effort: Gameday Atmosphere has been through dozens of
 releases.
+
+## 10. College Football 27
+
+The mod targets College Football 27 as well. Same engine, same Frosty-based
+tooling (MMC is a Frosty fork), and commentary works the same way, so
+sections 1 to 7 apply as written. What differs:
+
+- **Clip retuning (level A):** unchanged. College broadcasts splice in school
+  names, mascots, conferences and rankings, now protected as `stitch`
+  keywords in `config/reactions.toml`.
+- **Extra context worth reacting to:** rivalry games, ranked opponents and
+  upsets (a home underdog challenging a ranked visitor from Q2 on), home vs.
+  visiting crowd, neutral sites, postseason. Gameday Atmosphere already tracks
+  all of these for the crowd; the announcer tiers in section 3 can use the same
+  signals.
+- **Runtime plugin (level C) head start:** Ace has already found and verified
+  the College Football 27 addresses for the clock, down, offense, turnovers,
+  sacks, fumbles, play stats, ball state, pause and replay
+  (`Modules/GamedayAtmosphere/Source/GameBindings.h` in DynastyCOT, MIT). For
+  CFB27, step 3 of the plugin road map becomes *reuse and verify* instead of
+  *find from scratch*, which makes CFB27 the faster route to a working
+  announcer plugin. Those addresses are tied to the game update they were made
+  for. Check each one against your game's build (the probe logs it) before
+  relying on it, and credit Ace.
+- **Living next to Ace's mods:** many CFB27 players run Gameday Atmosphere. An
+  announcer plugin must leave the crowd mixer groups and crowd events alone and
+  work only on commentary, so the two mods don't fight.

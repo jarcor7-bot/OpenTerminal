@@ -1,7 +1,8 @@
-// Madden 27 announcer mod: Frosty Mod Manager plugin, step 2 (load test).
+// Announcer reaction mod for Madden 27 and College Football 27: Frosty-based
+// mod manager plugin (Frosty Mod Manager or MMC), step 2 (load test).
 //
-// When Frosty Mod Manager launches the game, this plugin waits for the Madden
-// process and loads the read-only probe DLL into it. Nothing else yet.
+// When the mod manager launches the game, this plugin waits for a supported
+// game process and loads the read-only probe DLL into it. Nothing else yet.
 //
 // The launch pattern (ExecutionAction + LoadLibraryW in the game process)
 // follows Ace's MIT-licensed MMC plugins: https://github.com/ArtVsTheWorld/DynastyCOT
@@ -23,13 +24,13 @@ using Frosty.Core;
 using Frosty.Core.Attributes;
 using FrostySdk.Interfaces;
 
-[assembly: AssemblyTitle("Madden 27 Announcer Reactions")]
-[assembly: AssemblyDescription("Load test for the Madden 27 announcer reaction mod (offline only)")]
+[assembly: AssemblyTitle("Announcer Reactions")]
+[assembly: AssemblyDescription("Load test for the Madden 27 / College Football 27 announcer reaction mod (offline only)")]
 [assembly: AssemblyVersion("0.1.0.0")]
 [assembly: AssemblyFileVersion("0.1.0.0")]
 [assembly: PluginVersion("0.1.0-loadtest")]
-[assembly: PluginAuthor("Madden 27 announcer mod")]
-[assembly: PluginDisplayName("Madden 27 Announcer Reactions (load test)")]
+[assembly: PluginAuthor("Announcer reaction mod")]
+[assembly: PluginDisplayName("Announcer Reactions: Madden 27 / CFB 27 (load test)")]
 [assembly: RegisterExecutionAction(typeof(MaddenAnnouncer.LaunchAction))]
 
 namespace MaddenAnnouncer
@@ -117,19 +118,20 @@ namespace MaddenAnnouncer
                 }
                 string native = Path.Combine(DataFolder, NativeFile);
                 VerifyNative(native);
-                Note("Watching for " + settings.GameProcess + ".exe (offline use only). Probe: " + native);
+                Note("Watching for " + String.Join(".exe or ", settings.GameProcesses) + ".exe (offline use only). Probe: " + native);
 
                 var attempted = new HashSet<string>();
                 var clock = Stopwatch.StartNew();
                 bool reportedMissing = false;
                 while (true)
                 {
-                    Process[] games = Process.GetProcessesByName(settings.GameProcess);
-                    if (games.Length == 0 && !reportedMissing && clock.Elapsed.TotalSeconds > 120)
+                    var games = new List<Process>();
+                    foreach (string name in settings.GameProcesses) games.AddRange(Process.GetProcessesByName(name));
+                    if (games.Count == 0 && !reportedMissing && clock.Elapsed.TotalSeconds > 120)
                     {
                         reportedMissing = true;
-                        Note("No " + settings.GameProcess + ".exe after 2 minutes. Running processes that look like Madden: " +
-                             SimilarProcesses() + ". If the game uses another name, set GameProcess in settings.ini.");
+                        Note("No supported game after 2 minutes. Running processes that look like a football game: " +
+                             SimilarProcesses() + ". If your game uses another name, add it to GameProcess in settings.ini.");
                     }
                     foreach (var game in games)
                     {
@@ -156,7 +158,7 @@ namespace MaddenAnnouncer
             string key = game.Id + ":" + startTime.ToUniversalTime().Ticks;
             if (!attempted.Add(key)) return;  // One attempt per game process, never a retry loop.
 
-            string expected = settings.GameProcess + ".exe";
+            string expected = game.ProcessName + ".exe";
             string image = Native.ImageName(game.Id);
             if (!String.Equals(Path.GetFileName(image), expected, StringComparison.OrdinalIgnoreCase))
             {
@@ -194,7 +196,9 @@ namespace MaddenAnnouncer
                     {
                         string name = process.ProcessName;
                         if (name.IndexOf("madden", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                            name.IndexOf("nfl", StringComparison.OrdinalIgnoreCase) >= 0) names.Add(name);
+                            name.IndexOf("nfl", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            name.IndexOf("college", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            name.IndexOf("cfb", StringComparison.OrdinalIgnoreCase) >= 0) names.Add(name);
                     }
                     catch (Exception) { }
                 }
@@ -206,14 +210,14 @@ namespace MaddenAnnouncer
     internal sealed class Settings
     {
         public bool Enabled = true;
-        public string GameProcess = "Madden27";
+        public List<string> GameProcesses = new List<string> { "Madden27", "CollegeFB27" };
         public int MinimumGameAgeSeconds = 20;
 
         private const string Defaults =
-            "; Madden 27 announcer mod settings. Offline modes only.\r\n" +
+            "; Announcer reaction mod settings (Madden 27 / College Football 27). Offline modes only.\r\n" +
             "Enabled=true\r\n" +
-            "; Process name of the game, without .exe (check Task Manager > Details).\r\n" +
-            "GameProcess=Madden27\r\n" +
+            "; Game process names, comma-separated, without .exe (check Task Manager > Details).\r\n" +
+            "GameProcess=Madden27, CollegeFB27\r\n" +
             "; Wait this long after the game starts before loading (seconds, 10-300).\r\n" +
             "MinimumGameAgeSeconds=20\r\n";
 
@@ -234,8 +238,17 @@ namespace MaddenAnnouncer
                 string key = line.Substring(0, equals).Trim(), value = line.Substring(equals + 1).Trim();
                 if (key.Equals("Enabled", StringComparison.OrdinalIgnoreCase))
                     result.Enabled = !value.Equals("false", StringComparison.OrdinalIgnoreCase) && value != "0";
-                else if (key.Equals("GameProcess", StringComparison.OrdinalIgnoreCase) && value.Length > 0)
-                    result.GameProcess = value.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? value.Substring(0, value.Length - 4) : value;
+                else if (key.Equals("GameProcess", StringComparison.OrdinalIgnoreCase))
+                {
+                    var names = new List<string>();
+                    foreach (string part in value.Split(','))
+                    {
+                        string name = part.Trim();
+                        if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) name = name.Substring(0, name.Length - 4);
+                        if (name.Length > 0 && !names.Contains(name)) names.Add(name);
+                    }
+                    if (names.Count > 0) result.GameProcesses = names;
+                }
                 else if (key.Equals("MinimumGameAgeSeconds", StringComparison.OrdinalIgnoreCase))
                 {
                     int seconds;

@@ -1,4 +1,5 @@
-# Reaction tuning rules for the announcer audio pipeline.
+# Reaction tuning rules for the announcer audio pipeline
+# (Madden 27 and College Football 27 commentary).
 #
 # Every exported commentary clip is put into one category. The category decides
 # how the clip is retuned: how much dead air before the first word is allowed
@@ -44,7 +45,9 @@ trim_tail = false
 # says "yards" too, and must not be mistaken for a stitch piece.
 match_transcript = false
 keywords = ["name", "names", "player", "playername", "number", "num", "jersey", "yard",
-            "yards", "yardline", "team", "teamname", "city", "stadium"]
+            "yards", "yardline", "team", "teamname", "city", "stadium",
+            # College Football 27 broadcasts also splice in these:
+            "school", "schoolname", "mascot", "nickname", "conference", "rank", "ranking"]
 
 [categories.must_call]
 description = """Game-changing moments the announcers must hit instantly and at full
