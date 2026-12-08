@@ -304,7 +304,12 @@
     var stars = Object.keys(p.star).length; if (stars) counts.starred = String(stars);
     var total = 0, done = 0;
     d.campaigns.forEach(function (c) { (c.challenges || []).forEach(function (ch) { total++; if (p.challenges[ch.id] && p.challenges[ch.id].done) done++; }); });
-    if (total) counts.challenges = done + " / " + total;
+    if (total) {
+      var sT = 0, sD = 0;
+      d.campaigns.forEach(function (c) { if (c.section !== "screen") return; (c.challenges || []).forEach(function (ch) { sT++; if (p.challenges[ch.id] && p.challenges[ch.id].done) sD++; }); });
+      counts.challenges = (done - sD) + " / " + (total - sT);
+      if (sT) counts["challenges/screen"] = sD + " / " + sT;
+    }
     var pics = 0; Object.keys(window.LVF_ART || {}).forEach(function (k) { pics += window.LVF_ART[k].length; });
     if (pics) counts.gallery = String(pics + store.photos.count());
     var pr = d.profiles.length + p.profiles.length; if (pr) counts.profiles = String(pr);
@@ -326,7 +331,7 @@
       { id: "collectibles", label: "Collectibles", icon: "🃏", links: colLinks(function (c) { return !c.group && ACTIVITY_IDS.indexOf(c.id) < 0; }) },
       { id: "plan", label: "Plan & track", icon: "📝", links: [
         { key: "starred", label: "Starred for next trip", icon: "★" }, { key: "planner", label: "Session planner", icon: "🗓️" },
-        { key: "challenges", label: "Custom challenges", icon: "◇" }, { key: "journal", label: "Journal", icon: "📓" }, { key: "garage", label: "My garage", icon: "🚘" }] },
+        { key: "challenges", label: "Custom challenges", icon: "◇" }, { key: "challenges/screen", label: "Screen heists", icon: "🎬" }, { key: "journal", label: "Journal", icon: "📓" }, { key: "garage", label: "My garage", icon: "🚘" }] },
       { id: "leonida", label: "Leonida", icon: "🌴", links: [
         { key: "bios", label: "People & places", icon: "👤" }, { key: "gallery", label: "Gallery", icon: "🖼️" }, { key: "profiles", label: "Criminal profiles", icon: "🗂️" }]
         .concat(colLinks(function (c) { return c.group === "reference"; }))
@@ -385,7 +390,7 @@
     var parts = h.split("/").map(decodeURIComponent);
     var name = parts[0] || "home";
     if (!LVF.views[name]) name = "home";
-    var key = name === "col" ? "col/" + (parts[1] || "cards") : name;
+    var key = name === "col" ? "col/" + (parts[1] || "cards") : name === "challenges" && parts[1] === "screen" ? "challenges/screen" : name;
     return { name: name, params: parts.slice(1), key: key };
   }
   var lastKey = null;

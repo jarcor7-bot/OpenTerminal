@@ -256,7 +256,9 @@ var lead = ui.artList("home")[0];
   };
 
   /* ---------------- Custom challenges ---------------- */
-  var chUI = { campaign: "all", show: "all", q: "" };
+  var chUI = { section: "story", campaign: "all", show: "all", q: "" };
+  function secOf(cp) { return cp.section === "screen" ? "screen" : "story"; }
+  function sectionCampaigns() { return store.data.campaigns.filter(function (cp) { return secOf(cp) === chUI.section; }); }
   function rec(id) { return store.prog().challenges[id]; }
   function ensureRec(id) { var p = store.prog(); if (!p.challenges[id]) p.challenges[id] = { steps: [], debrief: "", status: "new" }; return p.challenges[id]; }
   function status(ch) {
@@ -273,6 +275,9 @@ var lead = ui.artList("home")[0];
     return '<div class="card ch-card ' + st + '">' +
       '<div class="row spread"><div><div class="eyebrow" style="color:var(--pink)">' + esc(cp.name) + "</div><h3>" + esc(ch.title) + "</h3></div>" + pill + "</div>" +
       '<div class="meta">~' + (ch.minutes || 20) + " min · difficulty " + dots + "</div>" +
+      (ch.screen ? '<div class="screen-ref"><div><span class="screen-kind">' + (ch.screen.kind === "TV" ? "📺 TV" : "🎬 Film") + "</span> <b>" + esc(ch.screen.title) + "</b>" +
+        (ch.screen.year ? ' <span class="muted">(' + esc(ch.screen.year) + ")</span>" : "") + '</div><div class="screen-scene-ref">' + esc(ch.screen.ref) + "</div>" +
+        (ch.screen.scene ? '<details><summary>The scene <span class="muted small">(may spoil the ' + (ch.screen.kind === "TV" ? "episode" : "film") + ")</span></summary><p>" + esc(ch.screen.scene) + "</p></details>" : "") + "</div>" : "") +
       '<p style="margin:10px 0 0">' + esc(ch.brief) + "</p>" +
       '<ul class="steps">' + (ch.steps || []).map(function (s, i) {
         var on = !!(r.steps || [])[i];
@@ -289,31 +294,39 @@ var lead = ui.artList("home")[0];
   }
   LVF.views.challenges = {
     head: function () { return { title: "Custom challenges", sub: "Optional stories and self-directed objectives." }; },
-    render: function () {
-      var cps = store.data.campaigns, total = 0;
+    render: function (params) {
+      chUI.section = params && params[0] === "screen" ? "screen" : "story";
+      var all = store.data.campaigns, cps = sectionCampaigns(), total = 0;
       cps.forEach(function (cp) { total += (cp.challenges || []).length; });
-      var chips = '<button class="chip' + (chUI.campaign === "all" ? " on" : "") + '" data-act="chCampaign" data-id="all">All campaigns</button>' +
+      var hasScreen = all.some(function (cp) { return secOf(cp) === "screen"; });
+      if (chUI.campaign !== "all" && !cps.some(function (cp) { return cp.id === chUI.campaign; })) chUI.campaign = "all";
+      var chips = '<button class="chip' + (chUI.campaign === "all" ? " on" : "") + '" data-act="chCampaign" data-id="all">All</button>' +
         cps.map(function (cp) {
           var d = (cp.challenges || []).filter(function (ch) { return status(ch) === "done"; }).length;
           return '<button class="chip' + (chUI.campaign === cp.id ? " on" : "") + '" data-act="chCampaign" data-id="' + esc(cp.id) + '">' + esc(cp.name) + " " + d + "/" + (cp.challenges || []).length + "</button>";
         }).join("");
-      return '<div class="intro"><h2 class="display">Make your own Leonida stories</h2><p>' + total + " optional challenges across " + cps.length +
-        " campaigns. Follow the brief, tick the steps and keep a debrief. Progress here belongs to your roleplay, with no in-game rewards attached.</p></div>" +
+      var intro = chUI.section === "screen" ?
+        "<p>Optional: replay famous heists and robberies from films and TV in Leonida. Each one names the film or episode and the scene it comes from; open <b>The scene</b> for a short, spoiler-light summary. " + total + " challenges in " + cps.length + " campaigns.</p>" :
+        "<p>" + total + " optional challenges across " + cps.length + " campaigns. Follow the brief, tick the steps and keep a debrief. No in-game rewards, just your own Leonida stories.</p>";
+      return (hasScreen ? '<div class="seg" role="tablist">' +
+          '<button role="tab" aria-selected="' + (chUI.section === "story") + '" class="' + (chUI.section === "story" ? "on" : "") + '" data-act="chSection" data-id="story">Roleplay</button>' +
+          '<button role="tab" aria-selected="' + (chUI.section === "screen") + '" class="' + (chUI.section === "screen" ? "on" : "") + '" data-act="chSection" data-id="screen">🎬 Screen heists</button></div>' : "") +
+        '<div class="intro" style="margin-top:14px">' + intro + "</div>" +
         '<div class="chips" id="chChips">' + chips + "</div>" +
-        '<label class="field"><span class="label">Show</span><select class="input" data-in="chShow">' +
+        '<div class="row filters"><input class="input" type="search" data-in="chSearch" value="' + esc(chUI.q) + '" placeholder="' + (chUI.section === "screen" ? "Search films (chUI.section === "screen" ? "Search challenges, films, shows" : "Search challenges") shows" : "Search") + '" aria-label="Search challenges" style="flex:2;min-width:160px">' +
+        '<select class="input" data-in="chShow" aria-label="Show" style="flex:1;min-width:140px">' +
         [["all", "All challenges"], ["new", "Not started"], ["active", "In progress"], ["done", "Completed"]].map(function (o) { return '<option value="' + o[0] + '"' + (chUI.show === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") +
-        "</select></label>" +
-        '<label class="field"><span class="label plain">Search challenges</span><input class="input" type="search" data-in="chSearch" value="' + esc(chUI.q) + '" placeholder="Search challenges"></label>' +
-        '<div class="row" style="margin:16px 0"><a class="btn" href="#/planner">Open session planner →</a></div>' +
-        '<div id="results">' + this.results() + "</div>";
+        "</select></div>" +
+        '<div id="results" style="margin-top:12px">' + this.results() + "</div>";
     },
     results: function () {
       var q = chUI.q.trim().toLowerCase(), out = [];
-      store.data.campaigns.forEach(function (cp) {
+      sectionCampaigns().forEach(function (cp) {
         if (chUI.campaign !== "all" && chUI.campaign !== cp.id) return;
         (cp.challenges || []).forEach(function (ch) {
           if (chUI.show !== "all" && status(ch) !== chUI.show) return;
-          if (q && (ch.title + " " + ch.brief + " " + cp.name + " " + (ch.steps || []).join(" ")).toLowerCase().indexOf(q) < 0) return;
+          var sc = ch.screen ? [ch.screen.title, ch.screen.year, ch.screen.ref, ch.screen.scene].join(" ") : "";
+          if (q && (ch.title + " " + ch.brief + " " + cp.name + " " + (ch.steps || []).join(" ") + " " + sc).toLowerCase().indexOf(q) < 0) return;
           out.push(challengeCard(ch, cp));
         });
       });
@@ -323,6 +336,7 @@ var lead = ui.artList("home")[0];
     },
     act: {
       chCampaign: function (el) { chUI.campaign = el.getAttribute("data-id"); ui.render({ keepScroll: true }); },
+      chSection: function (el) { chUI.campaign = "all"; chUI.q = ""; ui.go(el.getAttribute("data-id") === "screen" ? "challenges/screen" : "challenges"); },
       chStep: function (el) {
         var r = ensureRec(el.getAttribute("data-id")), i = Number(el.getAttribute("data-i"));
         r.steps[i] = el.checked; if (r.status === "new") r.status = "active";

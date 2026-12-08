@@ -459,3 +459,11 @@ html.lb-on { overflow: hidden; }
   .dossier-art .art-banner { aspect-ratio: 21 / 9; }
   .dossier-art .art-banner img { object-position: 50% 30%; }
 }
+
+/* ---------- Screen heists ---------- */
+.screen-ref { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #1a1129; border: 1px solid var(--line-soft); }
+.screen-kind { font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); margin-right: 4px; }
+.screen-scene-ref { color: var(--muted); font-size: .9rem; margin-top: 2px; }
+.screen-ref details { margin-top: 6px; }
+.screen-ref summary { cursor: pointer; color: var(--peach); font-weight: 600; font-size: .9rem; }
+.screen-ref details p { margin: 6px 0 0; color: var(--text); font-size: .95rem; }

@@ -259,6 +259,146 @@ window.LVF_DATA = {
           steps: ["Start a one-hour timer", "Keep heat low", "Survive the hour"] }
       ]
     }
+,
+
+    /* ---- Screen heists (optional section): famous film and TV robberies, replayed in Leonida.
+       Each challenge names the film or episode and the scene it comes from. Scene notes are
+       short summaries in our own words. ---- */
+    {
+      id: "sc-getaway", section: "screen", name: "Getaway Drivers", blurb: "The wheel is the job. Famous getaways, Leonida roads.",
+      challenges: [
+        { id: "sg1", title: "Bellbottoms", minutes: 20, difficulty: 3,
+          screen: { title: "Baby Driver", year: 2017, kind: "Film", ref: "Opening scene: the bank job",
+            scene: "Baby waits outside an Atlanta bank in a red Subaru, timing everything to the song in his earbuds, then shakes the police by slipping in among identical red cars." },
+          brief: "Wait outside with one song playing, get away before it ends, and lose the police among look-alike cars.",
+          steps: ["Pick one song and start it as the job begins", "Wait in a small red car with the engine running", "Get away before the song ends", "Lose the police by blending in with cars of the same colour", "Ditch the car somewhere it won't be found"] },
+        { id: "sg2", title: "The Five-Minute Window", minutes: 25, difficulty: 3,
+          screen: { title: "Drive", year: 2011, kind: "Film", ref: "Opening scene: the night getaway",
+            scene: "The Driver gives his clients exactly five minutes, hides from a police helicopter by going dark under overpasses, and disappears into the crowd leaving a basketball game in downtown Los Angeles." },
+          brief: "A night getaway by your own strict rules: five minutes at the target, no speeding unless you're spotted.",
+          steps: ["Pick a plain, forgettable sedan", "Give the job five real minutes, not a second more", "Drive at the speed limit until someone spots you", "Hide from a helicopter under a bridge or overpass with your lights off", "Park near a busy venue and walk away into the crowd"] },
+        { id: "sg3", title: "Three Minis", minutes: 40, difficulty: 3,
+          screen: { title: "The Italian Job", year: 1969, kind: "Film", ref: "The Turin traffic-jam chase",
+            scene: "Three Mini Coopers in red, white and blue carry stolen gold through gridlocked Turin: through shopping arcades, down church steps, along a weir and across a factory roof." },
+          brief: "A three-car escape in small cars that never touches a main road.",
+          steps: ["Find three small cars, ideally red, white and blue", "Start in downtown Vice City at rush hour", "Escape only through alleys, plazas, steps and footpaths", "Regroup all three at a meeting point", "Finish the run loaded into something bigger, like a bus or truck"] },
+        { id: "sg4", title: "Fifty Cars, One Night", minutes: 60, difficulty: 3,
+          screen: { title: "Gone in 60 Seconds", year: 2000, kind: "Film", ref: "The list: fifty cars in one night",
+            scene: "Memphis Raines has one night to steal fifty specific cars, each code-named with a woman's name. The last and hardest is a grey 1967 Shelby GT500 he calls Eleanor." },
+          brief: "Write a list of cars, give each a code name, and boost them all in one session.",
+          steps: ["Write ten specific cars in your journal, each with a code name", "Steal them all in one session", "Deliver each to the same drop-off, like a garage or the docks", "Save the hardest car on the list for last", "Add your 'Eleanor' to My garage"] }
+      ]
+    },
+    {
+      id: "sc-banks", section: "screen", name: "Bank Jobs", blurb: "Tellers, vaults and plans that go sideways.",
+      challenges: [
+        { id: "sb1", title: "Ex-Presidents", minutes: 20, difficulty: 2,
+          screen: { title: "Point Break", year: 1991, kind: "Film", ref: "The Ex-Presidents robberies",
+            scene: "A gang of surfers in rubber masks of former US presidents robs banks in about ninety seconds. They empty the cash drawers and never go near the vault." },
+          brief: "In and out of a bank in ninety seconds, counters only, masks on.",
+          steps: ["Wear a mask that hides your face", "Start a 90-second timer as you walk in", "Take only what's at the counters, never the vault", "Be out before the timer ends", "Run the first block on foot before reaching a vehicle"] },
+        { id: "sb2", title: "Clown Masks", minutes: 25, difficulty: 2,
+          screen: { title: "The Dark Knight", year: 2008, kind: "Film", ref: "Opening scene: the mob bank heist",
+            scene: "A crew in clown masks robs a mob bank in Gotham. The getaway is a school bus that backs out through the wall and slides into a line of identical buses." },
+          brief: "A masked crew job where the getaway vehicle is the last thing anyone expects.",
+          steps: ["Wear a clown or party mask", "Rob a bank or another target", "Leave in a bus or another big, slow vehicle", "Lose the police by joining other vehicles of the same kind"] },
+        { id: "sb3", title: "Small Bills Only", minutes: 40, difficulty: 2,
+          screen: { title: "Hell or High Water", year: 2016, kind: "Film", ref: "The dawn robberies",
+            scene: "Two brothers rob small-town branches of the same bank at opening time, take only loose bills from the drawers, and launder the cash at a casino across the state line." },
+          brief: "Rob small-town targets at dawn, and clean the money before you go home.",
+          steps: ["Work in Ambrosia or Port Gellhorn, not Vice City", "Hit each target just after opening, early in the morning", "Take only small amounts", "Swap getaway cars and dump the first one", "Spend the take somewhere legitimate before nightfall"] },
+        { id: "sb4", title: "Downtown Heat", minutes: 45, difficulty: 3,
+          screen: { title: "Heat", year: 1995, kind: "Film", ref: "The downtown bank robbery",
+            scene: "Neil McCauley's crew walks into a downtown Los Angeles bank in suits, walks out with duffel bags, and runs straight into a police ambush that becomes a gunfight through the streets." },
+          brief: "A quiet, professional bank job in the business district, planned to the minute, that has to survive a surprise.",
+          steps: ["Dress the part: suits, masks only once inside", "Scout the bank and your route first, and note it in the journal", "Park the getaway car on a side street, not out front", "Be out with the money in under three minutes", "If the police are waiting, fight or slip your way back to the car"] },
+        { id: "sb5", title: "Dog Day", minutes: 40, difficulty: 2,
+          screen: { title: "Dog Day Afternoon", year: 1975, kind: "Film", ref: "The Brooklyn bank",
+            scene: "Sonny and Sal rob a Brooklyn bank just after the day's cash was collected. A quick job turns into an all-day standoff with the whole street watching." },
+          brief: "The score is tiny and the street fills with police. Hold your nerve and talk your way out.",
+          steps: ["Rob somewhere small and take whatever is there, even almost nothing", "Stay put while the wanted level climbs", "Hold out as long as you dare", "Get to a vehicle and out of the city"] }
+      ]
+    },
+    {
+      id: "sc-big", section: "screen", name: "Big Scores", blurb: "Vaults, crews and long cons.",
+      challenges: [
+        { id: "sx1", title: "Fight Night", minutes: 60, difficulty: 3,
+          screen: { title: "Ocean's Eleven", year: 2001, kind: "Film", ref: "The Bellagio vault",
+            scene: "Danny Ocean's crew of eleven robs the vault beneath three Las Vegas casinos on a big boxing night, using a city-wide blackout, a fake SWAT team and a replayed security feed." },
+          brief: "A crew job timed to a big night, with a distraction and a disguise.",
+          steps: ["Give each crew member a role in your journal", "Pick a big night: a busy event or a packed Vice City club", "Set off a distraction across town first", "Go in dressed as police or security if you can", "Walk out the front with the take"] },
+        { id: "sx2", title: "Two Chargers and a Vault", minutes: 30, difficulty: 3,
+          screen: { title: "Fast Five", year: 2011, kind: "Film", ref: "The vault chase",
+            scene: "Dom and Brian chain a police-station vault to two Dodge Chargers and drag it through the streets of Rio, wrecking everything in its path." },
+          brief: "Two muscle cars, one heavy load, and the whole city in the way.",
+          steps: ["Get two matching muscle cars (co-op, or swap between them)", "Tow or escort something heavy through downtown", "Keep moving through every obstacle", "Shake the police and stash both cars"] },
+        { id: "sx3", title: "Race Day", minutes: 45, difficulty: 2,
+          screen: { title: "Logan Lucky", year: 2017, kind: "Film", ref: "The speedway robbery",
+            scene: "Two brothers, with a demolitions expert they sneak out of prison for the day, rob the vault under a NASCAR speedway during its biggest race through the pneumatic tubes that move the cash." },
+          brief: "Hit a race track on race day and get your crew back to their alibi before anyone notices.",
+          steps: ["Find a racetrack or stadium in Leonida", "Rob it while a race or event is on", "Go in by a service route, not the front", "Be back where you started within one in-game day"] },
+        { id: "sx4", title: "Nuns in the North End", minutes: 30, difficulty: 3,
+          screen: { title: "The Town", year: 2010, kind: "Film", ref: "The armored car robbery",
+            scene: "Doug MacRay's crew robs an armored truck in Boston dressed as nuns, then races through the narrow streets of the North End with the police right behind them." },
+          brief: "Hit an armored van in costume and escape through narrow streets.",
+          steps: ["Pick a disguise the whole crew wears", "Hit an armored van, or the closest thing you can find", "Escape through narrow old streets, not highways", "Ditch the vehicle and the costumes before you're clear"] },
+        { id: "sx5", title: "Painters", minutes: 30, difficulty: 2,
+          screen: { title: "Inside Man", year: 2006, kind: "Film", ref: "The Manhattan bank siege",
+            scene: "Robbers dressed as painters take over a Manhattan bank and dress every hostage in the same overalls and mask, so the police can't tell who is who." },
+          brief: "Blend in so well that no one can say who did it.",
+          steps: ["Dress as a worker: painter, cleaner or delivery driver", "Rob a target", "Walk out among civilians without running", "Change outfits once you're around the corner"] },
+        { id: "sx6", title: "Colour Codes", minutes: 40, difficulty: 2,
+          screen: { title: "Reservoir Dogs", year: 1992, kind: "Film", ref: "The code names and the warehouse",
+            scene: "Strangers who know each other only by colour code names, Mr. White, Mr. Pink and the rest, pull a jewellery heist the film never shows, then meet at a warehouse to work out who set them up." },
+          brief: "A crew of code names, a jewellery job, and a tense meeting at the warehouse.",
+          steps: ["Give each crew member a colour name", "Rob a jewellery store (a Smash 'n' Grab counts)", "Split up, each taking a different route", "Meet at a warehouse in Port Gellhorn", "Decide in your debrief who the rat was"] }
+      ]
+    },
+    {
+      id: "sc-florida", section: "screen", name: "Sunshine State", blurb: "Florida capers, right at home in Leonida.",
+      challenges: [
+        { id: "sf1", title: "Evidence Room", minutes: 35, difficulty: 3,
+          screen: { title: "Bad Boys", year: 1995, kind: "Film", ref: "The police headquarters theft",
+            scene: "A crew steals about $100 million of seized heroin from inside Miami police headquarters, and detectives Mike Lowrey and Marcus Burnett have days to get it back." },
+          brief: "An inside job at the most guarded address in Vice City.",
+          steps: ["Scout a police station in Vice City", "Get onto the grounds dressed as police or maintenance", "Get as far inside as the game allows", "Escape in a fast black car", "Lie low for an in-game day"] },
+        { id: "sf2", title: "Spring Break Fund", minutes: 25, difficulty: 1,
+          screen: { title: "Spring Breakers", year: 2013, kind: "Film", ref: "The restaurant robbery",
+            scene: "Two college friends in ski masks hold up a roadside restaurant with toy guns to pay for spring break in Florida, while a third circles the building in the getaway car." },
+          brief: "Rob something small to fund a trip to the beach.",
+          steps: ["Wear ski masks or balaclavas", "Hold up a small shop or restaurant (a Stick Up counts)", "The getaway driver circles the block instead of parking out front", "Drive straight to the coast or the Keys", "Spend the take on a beach day"] },
+        { id: "sf3", title: "The Trunk", minutes: 30, difficulty: 2,
+          screen: { title: "Out of Sight", year: 1998, kind: "Film", ref: "The Glades prison break",
+            scene: "Jack Foley escapes a Florida prison through a tunnel and ends up sharing a car trunk with Karen Sisco, a U.S. Marshal who was in the wrong place at the wrong time." },
+          brief: "Break out of the swamp country and get away with an unexpected passenger.",
+          steps: ["Start in Grassrivers, near a fenced compound or the penitentiary", "Escape on foot through the swamp", "Take the first car you find", "Drive to Vice City without stopping", "Write the getaway's best moment in the journal"] }
+      ]
+    },
+    {
+      id: "sc-tv", section: "screen", name: "TV Heists", blurb: "Episodes worth stealing from.",
+      challenges: [
+        { id: "st1", title: "Dead Freight", minutes: 40, difficulty: 3,
+          screen: { title: "Breaking Bad", year: 2012, kind: "TV", ref: "Season 5, Episode 5: \"Dead Freight\"",
+            scene: "Walt, Jesse and Mike stop a freight train in the New Mexico desert, siphon chemicals out of a tanker car and refill it with water so the weight matches and nobody knows it was robbed." },
+          brief: "Rob a train without anyone noticing it was robbed.",
+          steps: ["Find a railway line outside the city, in Ambrosia or Grassrivers", "Stop, block or board a train", "Take what you came for and leave everything looking untouched", "Clear out before the train moves again", "Finish with no wanted level"] },
+        { id: "st2", title: "Magnets", minutes: 20, difficulty: 2,
+          screen: { title: "Breaking Bad", year: 2012, kind: "TV", ref: "Season 5, Episode 1: \"Live Free or Die\"",
+            scene: "Walt, Jesse and Mike park a truck carrying a huge electromagnet against the police evidence room wall to wipe a laptop inside without ever going in." },
+          brief: "Hit a police station without setting foot inside.",
+          steps: ["Get a box truck or van", "Park it right against a police station wall", "Stay parked for one in-game hour", "Drive off slowly", "Ditch the truck somewhere far away"] },
+        { id: "st3", title: "The Mint", minutes: 60, difficulty: 3,
+          screen: { title: "Money Heist (La Casa de Papel)", year: 2017, kind: "TV", ref: "Part 1: the Royal Mint of Spain",
+            scene: "Eight robbers code-named after cities, in red jumpsuits and Dalí masks, take over Spain's Royal Mint to print their own money while the Professor directs them from outside." },
+          brief: "A long siege with a planner on the outside.",
+          steps: ["Give every crew member a city code name", "Wear matching jumpsuits and masks", "Keep one person outside to plan and watch the police, or write the plan in the journal", "Hold a building as long as you can", "Escape through an exit nobody expects"] },
+        { id: "st4", title: "The Necklace", minutes: 30, difficulty: 2,
+          screen: { title: "Lupin", year: 2021, kind: "TV", ref: "Part 1, Chapter 1",
+            scene: "Assane Diop gets a job as a cleaner at the Louvre so he can steal a necklace once owned by Marie Antoinette during a private auction." },
+          brief: "Get hired, get inside, and take one item only.",
+          steps: ["Dress as a cleaner or staff member", "Go somewhere upscale: a gallery or luxury store in Vice City", "Take one specific item only (a Smash 'n' Grab counts)", "Leave through the staff exit"] }
+      ]
+    }
   ],
 
   guide: [
