@@ -11,7 +11,7 @@ It's an unofficial fan companion, not affiliated with or endorsed by Rockstar Ga
 Vice Files is a Progressive Web App: one web address that installs like a normal app on every device, opens in
 its own window, and works with no connection after the first visit.
 
-Open **https://jarcor7-bot.github.io/openterminal/** (once it's hosted, see below), then:
+Open **https://jarcor7-bot.github.io/OpenTerminal/** (once it's hosted, see below), then:
 
 | Device | How to install |
 |---|---|
