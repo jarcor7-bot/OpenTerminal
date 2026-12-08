@@ -68,8 +68,33 @@ separately from the installed app's. Use **Send progress** / **Bring in progress
 |---|---|
 | Your playthrough | Completion dashboard (the full 100% checklist, filled from your ticks), Story missions, Side missions, Next trip & starred, Session planner, Custom challenges, Playthrough journal |
 | Collections | Robberies & tools, Weapons, Card album, Stunts & sports, Side activities, Challenges, Cocaine Flamingos, WAiNK scans, Styles & watches, Underwater & treasure, Reading & Book Swaps, Meditations, Unique playlists, Vehicle scans, Animals, Street art, Meteorites. Each has search, set/status/area filters, sorting, chapter gating, stars, notes and per-set progress |
-| Reference | Location atlas (5,167 places), Character bios & lore (chapter-aware contact notes), Criminal profiles, Offline map (your own map image with pan/zoom and custom pins), Guide & toolkit (random target picker, scratchpad, sources), Display & backups |
-| Yours | My garage, Profile & device save (several playthroughs on one device) |
+| Leonida | People & places (official screenshots of every lead, contact and region, chapter-aware contact notes), Gallery, Criminal profiles, Location atlas (5,167 places), Offline map (your own map image with pan/zoom and custom pins), Guide & toolkit |
+| Yours | My screenshots on any collectible, person or place, My garage, Journal, Playthroughs (several on one device) |
+
+The menu folds into Story, Activities, Collectibles, Plan & track, Leonida and App & data. The bottom bar on phones
+has Home, All collections, Leonida (people & places), Gallery and Menu.
+
+## Pictures
+
+**Official art.** 54 official GTA VI screenshots from [rockstargames.com/VI](https://www.rockstargames.com/VI), 3 to 6 for
+each of the 8 characters and 6 regions, plus Jason & Lucia on the home screen. They are © Rockstar Games and appear
+here in a free, non-commercial fan app, credited wherever they're shown. Take-Two's
+[policy on fan use](https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz) allows non-commercial use without
+spoilers but reserves the right to ask for removal; if that happens, delete `art/` and `js/art.js` and the app falls
+back to its drawn portraits.
+
+Each picture comes in two sizes: `art/<name>-s.webp` (480×270, all saved for offline use when the app installs, about
+1 MB) and `art/<name>-l.webp` (1600×900, saved as you view them, or all at once from Gallery → Save all pictures, about
+5.5 MB). Offline, a large picture you never opened shows its small version instead. Pictures are kept in their own cache,
+so app updates don't download them again. The single-file copy loads them from the hosted app when online.
+
+To change the selection, edit `PICK` in `tools/make-art.py` and run it on a folder of the originals:
+`python3 -I tools/make-art.py <folder>`.
+
+**Your screenshots.** Every collectible, person and place has **Add screenshot**: pick one or more pictures (on iPhone
+straight from Photos), and they're shrunk to 1600px JPEGs and kept on that device in IndexedDB. Tap one to see it full
+screen or delete it. Items with screenshots show 📷 in their list, and Gallery → Your screenshots collects them all.
+Screenshots are **not** included in Send progress or backups (they'd make the file too big to share easily).
 
 ## GTA 6 data
 
@@ -130,7 +155,8 @@ node tools/build-single.js
 | What | Where |
 |---|---|
 | Progress, notes, journal, garage, challenges, settings, playthroughs | `localStorage` (`lvf.state.v1`) |
-| Imported data pack, offline map image | IndexedDB (`lvf` database) |
+| Imported data pack, offline map image, your screenshots | IndexedDB (`lvf` database) |
+| App files, official pictures | Service-worker caches (`lvf-<hash>`, `lvf-art-1`) |
 
 **Send progress** / **Export backup** save all playthroughs as JSON. **Bring in progress** merges a file into this
 device; **Restore backup** replaces this device's data with it. Backups don't include the data pack or the map
@@ -149,6 +175,8 @@ the app also runs from `file://`.
 index.html              app shell
 css/app.css             styles
 js/data.js              built-in content (characters, lore, challenges, guide)
+js/art.js               generated list of official pictures by subject (tools/make-art.py)
+art/                    official pictures, small and large WebP
 js/gta6-data.js         generated GTA 6 missions, collectibles and 100% checklist
 js/store.js             persistence, data-pack merge, backups
 js/app.js               router, drawer, sheet, helpers
@@ -158,6 +186,7 @@ manifest.webmanifest    install metadata: icons, shortcuts, screenshots
 tools/build-single.js   builds dist/leonida-vice-files.html and stamps sw.js
 tools/make-icons.js     renders PNG icons from icons/icon.svg (needs Playwright)
 tools/make-screens.js   renders the install-dialog screenshots in icons/screens/ (needs Playwright)
+tools/make-art.py       resizes Rockstar's official screenshots into art/ and writes js/art.js
 ```
 
 After changing anything, run the build. It rebuilds the single file and sets `CACHE` in `sw.js` to a hash of the

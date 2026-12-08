@@ -32,9 +32,10 @@
     var locked = contacts.length - open.length;
     var names = {};
     store.data.characters.forEach(function (c) { names[c.id] = c.name; });
-    var img = ui.safeImg(ch.image);
-    return '<div class="card dossier" id="dossier-' + esc(ch.id) + '">' +
-      '<div class="portrait">' + (img ? '<img src="' + esc(img) + '" alt="" style="width:100%;display:block">' : ui.portrait(ch)) + "</div>" +
+    var img = ui.safeImg(ch.image), art = ui.artList(ch.id).length;
+    var pic = art ? ui.artBanner(ch.id, ch.name) + ui.artStrip(ch.id, 1) :
+      '<div class="portrait">' + (img ? '<img src="' + esc(img) + '" alt="" style="width:100%;display:block">' : ui.portrait(ch)) + "</div>";
+    return '<div class="card dossier' + (art ? " has-art" : "") + '" id="dossier-' + esc(ch.id) + '">' + (art ? '<div class="dossier-art">' + pic + "</div>" : pic) +
       "<div><h3>" + esc(ch.name) + '</h3><div class="role">' + esc(ch.role || "") + "</div>" +
       (ch.region ? '<span class="pill lav">' + esc(ch.region) + "</span>" : "") +
       '<p style="margin:10px 0 0">' + esc(ch.bio || "") + "</p>" +
@@ -45,27 +46,31 @@
       (open.length ? '<div class="small muted" style="margin-top:12px">Contact notes up to ' + esc(chapterName(chapter)) + "</div><ul>" + open.map(function (c) { return "<li><strong>" + esc(chapterName(Number(c.chapter) || 1)) + ":</strong> " + esc(c.text) + "</li>"; }).join("") + "</ul>" : "") +
       (locked ? '<p class="locked small">' + locked + " more contact note" + (locked > 1 ? "s unlock" : " unlocks") + " in later chapters.</p>" : "") +
       '<label class="field"><span class="label plain">My observations</span><textarea class="input" style="min-height:64px" data-in="bioNote" data-id="' + esc(ch.id) + '" placeholder="What you have learned about them">' + esc(store.prog().charNotes[ch.id] || "") + "</textarea></label>" +
+      ui.photoStrip("char:" + ch.id, "Add your own screenshots of " + ch.name + ". They stay on this device.") +
       "</div></div>";
   }
   function loreCard(e) {
     var key = "lore:" + e.id;
-    var img = ui.safeImg(e.image);
-    return '<div class="card"><div class="eyebrow">' + esc(e.tag || "") + '</div><h3 style="font-family:var(--display);font-weight:400;font-size:1.6rem;text-transform:uppercase;color:var(--cream)">' + esc(e.name) + "</h3>" +
-      (img ? '<img src="' + esc(img) + '" alt="" style="width:100%;border-radius:8px;margin:8px 0">' : "") +
+    var img = ui.safeImg(e.image), art = ui.artList(e.id).length;
+    return '<div class="card lore' + (art ? " has-art" : "") + '">' + (art ? '<div class="lore-art">' + ui.artBanner(e.id, e.name) + ui.artStrip(e.id, 1) + "</div>" : "") +
+      '<div class="eyebrow">' + esc(e.tag || "") + '</div><h3 class="lore-name">' + esc(e.name) + "</h3>" +
+      (img && !art ? '<img src="' + esc(img) + '" alt="" style="width:100%;border-radius:8px;margin:8px 0">' : "") +
       '<p style="margin:6px 0 0">' + esc(e.text || "") + "</p>" +
-      '<label class="field"><span class="label plain">My notes</span><textarea class="input" style="min-height:56px" data-in="bioNote" data-id="' + esc(key) + '">' + esc(store.prog().charNotes[key] || "") + "</textarea></label></div>";
+      '<label class="field"><span class="label plain">My notes</span><textarea class="input" style="min-height:56px" data-in="bioNote" data-id="' + esc(key) + '">' + esc(store.prog().charNotes[key] || "") + "</textarea></label>" +
+      (e.section === "places" ? ui.photoStrip(key, "Add your own screenshots of " + e.name + ". They stay on this device.") : "") + "</div>";
   }
   LVF.views.bios = {
-    head: function () { return { title: "Characters & lore", sub: "People, places, connections and chapter-aware contact notes." }; },
+    head: function () { return { title: "People & places", sub: "Who's who in Leonida, where they operate, and your own notes." }; },
+    nav: "bios",
     render: function () {
       var secs = store.data.loreSections;
       if (!secs.some(function (s) { return s.id === bUI.section; })) bUI.section = secs[0].id;
-      return '<div class="intro"><h2 class="display">Character bios &amp; Leonida lore</h2><p>Read the story setup, follow named connections and keep your own observations. Contact details follow the chapter you select.</p></div>' +
-        '<label class="field"><span class="label">Reference section</span><select class="input" data-in="bioSection">' +
-        secs.map(function (s) { return '<option value="' + esc(s.id) + '"' + (s.id === bUI.section ? " selected" : "") + ">" + esc(s.name) + "</option>"; }).join("") + "</select></label>" +
-        '<label class="field"><span class="label plain">Search this reference section</span><input class="input" type="search" data-in="bioSearch" value="' + esc(bUI.q) + '" placeholder="Search this reference section"></label>' +
-        '<label class="field"><span class="label">Story reached</span><select class="input" data-in="bioChapter">' +
-        chapterOptions().map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === store.profile().chapter ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select></label>" +
+      return '<div class="seg" role="tablist">' + secs.map(function (s) {
+          return '<button role="tab" aria-selected="' + (s.id === bUI.section) + '" class="' + (s.id === bUI.section ? "on" : "") + '" data-act="bioTab" data-id="' + esc(s.id) + '">' + esc(s.name.replace("Character dossiers", "People").replace("Regions & places", "Places").replace("Businesses & crews", "Businesses")) + "</button>";
+        }).join("") + "</div>" +
+        '<div class="row filters"><input class="input" type="search" data-in="bioSearch" value="' + esc(bUI.q) + '" placeholder="Search" aria-label="Search this section" style="flex:2;min-width:160px">' +
+        '<select class="input" data-in="bioChapter" aria-label="Story reached" style="flex:1;min-width:150px">' +
+        chapterOptions().map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === store.profile().chapter ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select></div>" +
         '<div id="results">' + this.results() + "</div>";
     },
     results: function () {
@@ -83,6 +88,7 @@
         (entries.length ? '<div class="cards">' + entries.map(loreCard).join("") + "</div>" : '<div class="empty">Nothing here yet.</div>');
     },
     act: {
+      bioTab: function (el) { bUI.section = el.getAttribute("data-id"); bUI.q = ""; ui.render({ keepScroll: true }); },
       bioJump: function (el) {
         var t = document.getElementById("dossier-" + el.getAttribute("data-id"));
         if (t) { t.scrollIntoView({ behavior: "smooth", block: "start" }); t.style.borderColor = "var(--peach)"; setTimeout(function () { t.style.borderColor = ""; }, 1500); }
@@ -95,6 +101,64 @@
       bioNote: function (el) {
         var id = el.getAttribute("data-id");
         store.setNote("charNotes", id, el.value);
+      }
+    }
+  };
+
+  /* ---------------- Gallery ---------------- */
+  var gUI = { saving: false, done: 0, total: 0 };
+  function gallerySection(title, keys) {
+    keys = keys.filter(function (k) { return ui.artList(k).length; });
+    if (!keys.length) return "";
+    return '<div class="section-title">' + esc(title) + "</div>" + keys.map(function (k) {
+      var list = ui.artList(k);
+      return '<div class="gal-row"><div class="gal-head"><b>' + esc(ui.artLabel(k)) + '</b><span class="muted small">' + list.length + " pictures</span></div>" +
+        '<div class="gal-grid">' + list.map(function (slug, i) {
+          return '<button class="art-thumb" data-act="viewArt" data-key="' + esc(k) + '" data-i="' + i + '" aria-label="' + esc(ui.artLabel(k)) + ", picture " + (i + 1) + '">' + ui.artImg(slug, { thumb: true }) + "</button>";
+        }).join("") + "</div></div>";
+    }).join("");
+  }
+  LVF.views.gallery = {
+    head: function () { return { title: "Gallery", sub: "Official GTA VI screenshots, and the ones you've taken." }; },
+    nav: "gallery",
+    render: function () {
+      var d = store.data, mine = store.photos.all();
+      var offline = "";
+      if (LVF.pwa.hosted && "caches" in window) {
+        offline = gUI.saving ? '<p class="note">Saving pictures… ' + gUI.done + " of " + gUI.total + "</p>" :
+          '<button class="btn small" data-act="galSave">Save all pictures for offline (about 6 MB)</button>';
+      }
+      return '<div class="row spread gal-top"><p class="muted small" style="margin:0">Tap a picture to see it full screen. ' + esc(ui.ART_CREDIT) + ", from rockstargames.com/VI.</p>" + offline + "</div>" +
+        gallerySection("The leads", ["home"]) +
+        gallerySection("People", d.characters.map(function (c) { return c.id; })) +
+        gallerySection("Places", d.lore.filter(function (e) { return e.section === "places"; }).map(function (e) { return e.id; })) +
+        '<div class="section-title">Your screenshots</div>' +
+        (mine.length ? '<div class="gal-grid">' + mine.map(function (x) {
+          var i = store.photos.list(x.subject).indexOf(x.key);
+          return '<button class="art-thumb" data-act="photoView" data-subject="' + esc(x.subject) + '" data-i="' + i + '" aria-label="' + esc(ui.subjectLabel(x.subject)) + '"><img data-photo="' + esc(x.key) + '" alt=""><span class="cap">' + esc(ui.subjectLabel(x.subject)) + "</span></button>";
+        }).join("") + "</div>" :
+          '<div class="empty">None yet. Open any collectible, person or place and tap <b>Add screenshot</b> to keep your own pictures of where you found things. They stay on this device.</div>');
+    },
+    act: {
+      galSave: function () {
+        var urls = [];
+        Object.keys(window.LVF_ART || {}).forEach(function (k) { window.LVF_ART[k].forEach(function (slug) { urls.push(ui.artUrl(slug, "l"), ui.artUrl(slug, "s")); }); });
+        gUI.saving = true; gUI.done = 0; gUI.total = urls.length; ui.render({ keepScroll: true });
+        var failed = 0, next = 0;
+        function worker() {
+          if (next >= urls.length) return Promise.resolve();
+          var u = urls[next++];
+          return fetch(u).then(function (r) { if (!r.ok) failed++; }, function () { failed++; }).then(function () {
+            gUI.done++;
+            var note = document.querySelector(".gal-top .note");
+            if (note) note.textContent = "Saving pictures… " + gUI.done + " of " + gUI.total;
+            return worker();
+          });
+        }
+        Promise.all([worker(), worker(), worker(), worker()]).then(function () {
+          gUI.saving = false; ui.render({ keepScroll: true });
+          ui.toast(failed ? failed + " pictures could not be saved. Try again when you're online." : "All pictures saved for offline use");
+        });
       }
     }
   };
@@ -197,7 +261,7 @@
         '<p class="note">Saved on this device with the current playthrough.</p>' +
         '<div class="section-title">Sources &amp; credits</div><div class="card"><p class="muted" style="margin-top:0">The built-in GTA 6 data was compiled from these public guides. Locations are community-reported. Look the originals up for photos and full walkthroughs.</p><ul style="margin:0;padding-left:20px">' +
         (d.sources || []).map(function (s) { return '<li style="margin:6px 0">' + esc(s.name) + '<br><span class="small muted" style="word-break:break-all">' + esc(s.url) + "</span>" + (s.note ? '<br><span class="small muted">' + esc(s.note) + "</span>" : "") + "</li>"; }).join("") +
-        '</ul><p class="note">Character and place dossiers are written from Rockstar\'s public pre-release material. Unofficial fan companion, not affiliated with Rockstar Games or Take-Two Interactive.</p></div>' +
+        '</ul><p class="note">Official screenshots in People &amp; places and the Gallery are &copy; Rockstar Games, from rockstargames.com/VI, shown here in a free, non-commercial fan app. Character and place dossiers are written from Rockstar\'s public pre-release material. Unofficial fan companion, not affiliated with Rockstar Games or Take-Two Interactive.</p></div>' +
         d.guide.map(function (g) {
           return '<div class="section-title">' + esc(g.title) + '</div><div class="card"><ul style="margin:0;padding-left:20px">' +
             (Array.isArray(g.body) ? g.body : [g.body]).map(function (b) { return '<li style="margin:6px 0">' + esc(b) + "</li>"; }).join("") + "</ul></div>";

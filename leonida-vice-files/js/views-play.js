@@ -62,9 +62,12 @@
       var recent = Object.keys(p.done).map(function (id) { return { id: id, t: p.done[id], it: d.itemIndex[id] }; })
         .filter(function (x) { return x.it; }).sort(function (a, b) { return b.t - a.t; }).slice(0, 5);
 
-      return '<section class="hero"><div class="eyebrow">The Goodtime State / Collector\'s edition</div>' +
-        "<h2>Your Leonida. Every last detail.</h2><p>Missions, cards, flamingos, stunts and every scan between them. Pick your next obsession and make the session yours.</p></section>" +
-        '<div class="row" style="margin-top:22px"><a class="btn primary" href="#/planner">Plan tonight\'s session</a><a class="btn" href="#/bios">Browse characters &amp; lore</a><a class="btn" href="#/challenges">Continue custom challenges</a></div>' +
+var lead = ui.artList("home")[0];
+      return '<section class="hero' + (lead ? " has-art" : "") + '">' +
+        (lead ? '<button class="hero-art-wrap" data-act="viewArt" data-key="home" data-i="0" aria-label="View Jason and Lucia pictures">' + ui.artImg(lead, { cls: "hero-art", eager: true, sizes: "(min-width: 1100px) 900px, 100vw" }) + "</button>" : "") +
+        '<div class="hero-text"><div class="eyebrow">The Goodtime State</div>' +
+        "<h2>Your Leonida. Every last detail.</h2><p>Missions, cards, flamingos, stunts and every scan between them.</p></div></section>" +
+        '<div class="row" style="margin-top:18px"><a class="btn primary" href="#/planner">Plan tonight\'s session</a><a class="btn" href="#/bios">People &amp; places</a><a class="btn" href="#/gallery">Gallery</a></div>' +
         '<div class="section-title">100% completion checklist</div>' +
         '<div class="card"><div class="row spread"><div><div class="big" style="font-family:var(--display);font-size:2rem;color:var(--cream)">' + avg + '%</div><div class="muted small">' + rowsDone + " of " + rows.length + " requirements met</div></div>" +
         '<button class="btn" data-act="dashAdd">＋ Add a row</button></div>' +
@@ -148,6 +151,31 @@
     store.save();
     return true;
   }
+  /* ---------------- All collections ---------------- */
+  var HUB = [
+    ["Story", function (c) { return c.group === "playthrough"; }],
+    ["Activities", function (c) { return !c.group && ["robberies", "weapons", "stunts", "activities", "challenges"].indexOf(c.id) >= 0; }],
+    ["Collectibles", function (c) { return !c.group && ["robberies", "weapons", "stunts", "activities", "challenges"].indexOf(c.id) < 0; }],
+    ["Reference", function (c) { return c.group === "reference"; }]
+  ];
+  LVF.views.collections = {
+    head: function () { return { title: "All collections", sub: "Everything you can tick off, grouped." }; },
+    nav: "collections",
+    render: function () {
+      var cols = store.data.collections;
+      return HUB.map(function (g) {
+        var list = cols.filter(g[1]);
+        if (!list.length) return "";
+        return '<div class="section-title">' + esc(g[0]) + '</div><div class="hub">' + list.map(function (c) {
+          var st = store.colStats(c), full = st.total && st.done >= st.total;
+          return '<a class="hub-tile' + (full ? " full" : "") + '" href="#/col/' + esc(c.id) + '"><span class="hub-ico" aria-hidden="true">' + esc(c.icon || "•") + "</span>" +
+            '<span class="hub-body"><span class="hub-name">' + esc(c.name) + '</span><span class="hub-count">' + ui.n(st.done) + " / " + ui.n(st.total) + "</span>" +
+            '<span class="bar"><i style="width:' + ui.pct(st.done, st.total) + '%"></i></span></span></a>';
+        }).join("") + "</div>";
+      }).join("");
+    }
+  };
+
   LVF.views.planner = {
     head: function () { return { title: "Session planner", sub: "Turn starred targets and challenges into a plan for tonight." }; },
     render: function () {

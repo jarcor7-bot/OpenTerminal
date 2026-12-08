@@ -30,7 +30,7 @@ jobs:
         run: |
           mkdir -p _site
           cd leonida-vice-files
-          cp -r index.html manifest.webmanifest sw.js css js fonts icons dist ../_site/
+          cp -r index.html manifest.webmanifest sw.js css js fonts icons art dist ../_site/
           touch ../_site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

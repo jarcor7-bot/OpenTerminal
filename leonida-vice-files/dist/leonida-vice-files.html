@@ -182,6 +182,14 @@ select.input {
   color: var(--cream); text-shadow: 3px 3px 0 #8a3a5c;
 }
 .hero p { max-width: 36em; color: #eadcf0; font-size: 1.08rem; margin: 0; }
+.hero.has-art { padding: 0; min-height: 300px; display: flex; align-items: flex-end; background: #1a0f2a; }
+.hero-art-wrap { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.hero-art-wrap::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(22, 14, 36, .05) 20%, rgba(22, 14, 36, .88) 82%); pointer-events: none; }
+.hero-art { width: 100%; height: 100%; object-fit: cover; object-position: 60% 30%; display: block; }
+.hero-text { position: relative; padding: 26px 22px 34px; pointer-events: none; }
+.hero.has-art h2 { text-shadow: 3px 3px 0 #8a3a5c, 0 2px 20px rgba(0, 0, 0, .5); }
+.hero.has-art .eyebrow { text-shadow: 0 1px 8px rgba(0, 0, 0, .9); }
+@media (min-width: 700px) { .hero.has-art { min-height: 380px; } }
 
 /* ---------- Cards ---------- */
 .card {
@@ -272,25 +280,40 @@ html[data-compact="1"] .thumb { width: 56px; }
 }
 .drawer.open { transform: none; }
 .drawer::before { content: ""; height: 6px; flex: none; background: linear-gradient(90deg, var(--pink), var(--peach), var(--lav)); }
-.brand { padding: 24px 22px 20px; border-bottom: 1px solid var(--line); padding-top: calc(24px + env(safe-area-inset-top, 0px)); }
+.brand { padding: 16px 20px 12px; border-bottom: 1px solid var(--line); padding-top: calc(16px + env(safe-area-inset-top, 0px)); }
 .brand .tag { font-size: .74rem; letter-spacing: .2em; color: var(--muted); font-weight: 700; text-transform: uppercase; }
-.logo { margin: 14px 0 10px; transform: rotate(-3deg); transform-origin: left; }
-.logo .l1 { font-family: var(--display); font-size: 2.6rem; line-height: .9; color: var(--cream); text-shadow: 3px 3px 0 #c95f86; letter-spacing: .01em; }
-.logo .l2 { font-family: var(--display); font-size: 1.15rem; letter-spacing: .38em; color: var(--gold); margin-top: 4px; }
-.brand .sub { color: var(--muted); }
-.nav { flex: 1; overflow-y: auto; padding: 10px 12px; }
-.nav h4 { margin: 22px 10px 8px; font-size: .78rem; letter-spacing: .2em; color: var(--pink); text-transform: uppercase; }
+.logo { margin: 8px 0 6px; transform: rotate(-3deg); transform-origin: left; }
+.logo .l1 { font-family: var(--display); font-size: 2.1rem; line-height: .9; color: var(--cream); text-shadow: 3px 3px 0 #c95f86; letter-spacing: .01em; }
+.logo .l2 { font-family: var(--display); font-size: 1rem; letter-spacing: .38em; color: var(--gold); margin-top: 4px; }
+.brand .sub { display: none; }
+.nav { flex: 1; overflow-y: auto; padding: 8px 10px 14px; }
 .nav a {
-  display: flex; justify-content: space-between; align-items: center; gap: 10px;
-  padding: 13px 12px; border-radius: 10px; text-decoration: none; color: var(--text); font-weight: 700; border: 1px solid transparent;
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px; border-radius: 9px; text-decoration: none; color: var(--text); font-weight: 600; border: 1px solid transparent;
 }
-.nav a:hover { background: rgba(255, 255, 255, .04); }
-.nav a.on { background: #3a2a4c; border-color: var(--pink); box-shadow: inset 4px 0 0 var(--peach-d); color: var(--peach); }
-.nav a small { color: var(--muted); font-weight: 700; font-size: .8rem; white-space: nowrap; }
-.drawer-foot { padding: 14px 18px calc(16px + var(--safe-b)); border-top: 1px solid var(--line); }
+.nav a span { flex: 1; min-width: 0; }
+.nav a i, .nav summary i { font-style: normal; width: 1.5em; text-align: center; flex: none; opacity: .9; }
+.nav a:hover { background: rgba(255, 255, 255, .05); }
+.nav a.on { background: #3a2a4c; color: var(--peach); box-shadow: inset 3px 0 0 var(--peach-d); }
+.nav a small, .nav summary small { color: var(--faint); font-weight: 600; font-size: .78rem; white-space: nowrap; }
+.nav a.full small { color: var(--ok); }
+.nav-top { padding-bottom: 6px; margin-bottom: 4px; border-bottom: 1px solid var(--line-soft); }
+.nav-group { border-bottom: 1px solid var(--line-soft); }
+.nav-group summary {
+  display: flex; align-items: center; gap: 10px; list-style: none; cursor: pointer;
+  padding: 11px 10px; border-radius: 9px; font-weight: 700; color: var(--text);
+}
+.nav-group summary::-webkit-details-marker { display: none; }
+.nav-group summary span { flex: 1; }
+.nav-group summary::after { content: "›"; color: var(--faint); font-size: 1.2rem; line-height: 1; transition: transform .15s; }
+.nav-group[open] summary::after { transform: rotate(90deg); }
+.nav-group summary:hover { background: rgba(255, 255, 255, .05); }
+.nav-links { padding: 0 0 8px 14px; }
+.nav-links a { font-size: .95rem; padding: 7px 10px; }
+.drawer-foot { padding: 10px 16px calc(12px + var(--safe-b)); border-top: 1px solid var(--line); }
 .drawer-foot .dot { color: var(--pink); font-size: .9rem; }
 .drawer-foot .dot::before { content: "●"; color: var(--gold); margin-right: 8px; font-size: .7rem; }
-.drawer-foot .btn { width: 100%; margin-top: 10px; color: var(--pink); }
+.drawer-foot .btn { width: 100%; margin-top: 8px; color: var(--pink); padding: 8px 12px; }
 
 /* ---------- Bottom nav ---------- */
 .bottomnav {
@@ -315,6 +338,72 @@ html[data-compact="1"] .thumb { width: 56px; }
 .dossier .role { color: var(--peach); font-weight: 700; margin: 2px 0 8px; }
 .dossier ul { margin: 8px 0; padding-left: 18px; color: var(--muted); }
 .conn { display: inline-block; margin: 4px 6px 0 0; }
+.dossier.has-art, .lore.has-art { display: block; overflow: hidden; }
+.dossier-art, .lore-art { margin: -16px -16px 14px; }
+.lore-name { font-family: var(--display); font-weight: 400; font-size: 1.6rem; text-transform: uppercase; color: var(--cream); margin: 2px 0 0; }
+
+/* ---------- Official art, screenshots, lightbox ---------- */
+.art-banner {
+  display: block; position: relative; width: 100%; padding: 0; border: 0; cursor: zoom-in;
+  aspect-ratio: 16 / 9; background: #120a1e; overflow: hidden;
+}
+.art-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.art-count { position: absolute; right: 10px; bottom: 10px; background: rgba(14, 8, 24, .72); color: var(--text); font-size: .78rem; font-weight: 700; padding: 3px 9px; border-radius: 99px; }
+.art-strip { display: flex; gap: 8px; overflow-x: auto; padding: 8px 16px 2px; scrollbar-width: none; }
+.my-shots .art-strip { padding: 8px 0 2px; }
+.art-strip::-webkit-scrollbar { display: none; }
+.art-thumb {
+  flex: none; position: relative; width: 112px; aspect-ratio: 16 / 9; padding: 0; border: 1px solid var(--line);
+  border-radius: 8px; overflow: hidden; background: #120a1e; cursor: zoom-in;
+}
+.art-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.art-thumb .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 6px 4px; font-size: .72rem; font-weight: 600; text-align: left;
+  background: linear-gradient(transparent, rgba(10, 5, 18, .85)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.art-off { display: none !important; }
+.my-shots .art-thumb { width: 150px; }
+.my-shots { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.shot-badge { font-size: .75rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.gal-top { gap: 10px; }
+.gal-row { margin-bottom: 18px; }
+.gal-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.gal-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.gal-grid .art-thumb { width: auto; }
+
+.lightbox { position: fixed; inset: 0; z-index: 80; background: rgba(8, 4, 14, .96); display: none; flex-direction: column; }
+.lightbox.open { display: flex; }
+html.lb-on { overflow: hidden; }
+.lb-stage { flex: 1; min-height: 0; display: grid; place-items: center; padding: calc(12px + env(safe-area-inset-top, 0px)) 12px 0; }
+.lb-figure { margin: 0; max-width: 100%; max-height: 100%; display: grid; place-items: center; }
+.lb-img { max-width: 100%; max-height: calc(100vh - 130px); max-height: calc(100dvh - 130px); object-fit: contain; border-radius: 6px; }
+.lb-bar { display: flex; align-items: center; gap: 10px; padding: 12px 16px calc(12px + var(--safe-b)); }
+.lb-cap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.lb-cap span { color: var(--muted); font-size: .82rem; }
+.lb-nav {
+  position: absolute; top: 50%; transform: translateY(-50%); width: 46px; height: 64px; border: 0; border-radius: 10px;
+  background: rgba(36, 25, 53, .6); color: var(--text); font-size: 2rem; cursor: pointer;
+}
+.lb-nav.prev { left: 10px; }
+.lb-nav.next { right: 10px; }
+@media (hover: none) { .lb-nav { display: none; } }
+
+/* ---------- Tabs, filters, hub ---------- */
+.seg { display: flex; gap: 4px; padding: 4px; background: #170f28; border: 1px solid var(--line); border-radius: 12px; }
+.seg button { flex: 1; padding: 9px 8px; border: 0; border-radius: 9px; background: none; color: var(--muted); font-weight: 700; cursor: pointer; }
+.seg button.on { background: var(--panel3); color: var(--peach); }
+.filters { margin: 12px 0 4px; }
+.filters .input { padding: 10px 12px; }
+.hub { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.hub-tile {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; text-decoration: none; color: inherit;
+  background: var(--panel); border: 1px solid var(--line-soft);
+}
+.hub-tile:hover { border-color: var(--line); background: var(--panel2); }
+.hub-ico { font-size: 1.5rem; width: 1.6em; text-align: center; flex: none; }
+.hub-body { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; }
+.hub-name { font-weight: 700; }
+.hub-count { color: var(--muted); font-size: .85rem; font-weight: 600; }
+.hub-body .bar { grid-column: 1 / -1; margin-top: 6px; }
+.hub-tile.full .hub-count { color: var(--ok); }
 .locked { color: var(--faint); font-style: italic; }
 
 /* ---------- Challenges ---------- */
@@ -381,6 +470,12 @@ html[data-compact="1"] .thumb { width: 56px; }
   body { background: #fff; color: #000; }
 }
 
+/* Wide screens: shorter picture banners so text stays in view. */
+@media (min-width: 900px) {
+  .dossier-art .art-banner { aspect-ratio: 21 / 9; }
+  .dossier-art .art-banner img { object-position: 50% 30%; }
+}
+
 </style>
 </head>
 <body>
@@ -423,10 +518,10 @@ html[data-compact="1"] .thumb { width: 56px; }
 
   <nav class="bottomnav" aria-label="Main">
     <a href="#/home" data-nav="home"><span class="ico">⌂</span>Home</a>
-    <a href="#/col/cards" data-nav="collections"><span class="ico">☑</span>Collections</a>
-    <a href="#/bios" data-nav="bios"><span class="ico">◉</span>Bios</a>
-    <a href="#/challenges" data-nav="challenges"><span class="ico">◇</span>Challenges</a>
-    <button data-act="menu" data-nav="more"><span class="ico">≡</span>More</button>
+    <a href="#/collections" data-nav="collections"><span class="ico">▦</span>Collections</a>
+    <a href="#/bios" data-nav="bios"><span class="ico">◉</span>Leonida</a>
+    <a href="#/gallery" data-nav="gallery"><span class="ico">▣</span>Gallery</a>
+    <button data-act="menu" data-nav="more"><span class="ico">≡</span>Menu</button>
   </nav>
 
   <div class="sheet-backdrop" id="sheetBackdrop" data-act="closeSheet"></div>
@@ -757,6 +852,98 @@ window.LVF_GTA6 = {"collections":[{"id":"missions","name":"Story missions","grou
 
 </script>
   <script>
+/* js/art.js */
+/* Generated by tools/make-art.py: official GTA VI screenshots from rockstargames.com/VI, by subject.
+   Loaded by the page and by sw.js (which precaches the small sizes). art/<slug>-s.webp is 480x270, art/<slug>-l.webp is 1600x900. The first picture of each subject leads. */
+self.LVF_ART = {
+ "home": [
+  "jason-and-lucia-17",
+  "jason-and-lucia-16",
+  "jason-and-lucia-15",
+  "jason-and-lucia-20"
+ ],
+ "lucia": [
+  "lucia-caminos-03",
+  "lucia-caminos-02",
+  "lucia-caminos-11",
+  "lucia-caminos-13"
+ ],
+ "jason": [
+  "jason-duval-02",
+  "jason-duval-01",
+  "jason-duval-04",
+  "jason-duval-06"
+ ],
+ "cal": [
+  "cal-hampton-03",
+  "cal-hampton-01",
+  "cal-hampton-02"
+ ],
+ "brian": [
+  "brian-heder-01",
+  "brian-heder-03",
+  "brian-heder-04"
+ ],
+ "boobie": [
+  "boobie-ike-03",
+  "boobie-ike-01",
+  "boobie-ike-02"
+ ],
+ "drequan": [
+  "drequan-priest-03",
+  "drequan-priest-02",
+  "drequan-priest-04"
+ ],
+ "dimez": [
+  "real-dimez-03",
+  "real-dimez-01",
+  "real-dimez-02"
+ ],
+ "raul": [
+  "raul-bautista-03",
+  "raul-bautista-01",
+  "raul-bautista-02"
+ ],
+ "vice-city": [
+  "vice-city-01",
+  "vice-city-15",
+  "vice-city-27",
+  "vice-city-03",
+  "vice-city-09",
+  "vice-city-24"
+ ],
+ "keys": [
+  "leonida-keys-01",
+  "leonida-keys-03",
+  "leonida-keys-05",
+  "leonida-keys-07"
+ ],
+ "grassrivers": [
+  "grassrivers-02",
+  "grassrivers-04",
+  "grassrivers-03",
+  "grassrivers-07"
+ ],
+ "port-gellhorn": [
+  "port-gellhorn-01",
+  "port-gellhorn-04",
+  "port-gellhorn-02"
+ ],
+ "ambrosia": [
+  "ambrosia-04",
+  "ambrosia-01",
+  "ambrosia-03"
+ ],
+ "kalaga": [
+  "mount-kalaga-national-park-04",
+  "mount-kalaga-national-park-06",
+  "mount-kalaga-national-park-02",
+  "mount-kalaga-national-park-05"
+ ]
+};
+
+</script>
+  <script>
 /* js/store.js */
 /*
  * Persistence for Leonida Vice Files.
@@ -862,7 +1049,43 @@ window.LVF_GTA6 = {"collections":[{"id":"missions","name":"Story missions","grou
   var kv = {
     get: function (k) { return idb("readonly", function (s) { return s.get(k); }).catch(function () { return undefined; }); },
     set: function (k, v) { return idb("readwrite", function (s) { return s.put(v, k); }); },
-    del: function (k) { return idb("readwrite", function (s) { return s.delete(k); }); }
+    del: function (k) { return idb("readwrite", function (s) { return s.delete(k); }); },
+    keys: function () { return idb("readonly", function (s) { return s.getAllKeys(); }).then(function (k) { return k || []; }).catch(function () { return []; }); }
+  };
+
+  /* ---------------- My screenshots ----------------
+     Pictures the player attaches to an item, a character ("char:<id>") or a place ("lore:<id>").
+     Stored on this device only, in IndexedDB as "photo:<subject>:<timestamp>" -> Blob. */
+  var photoIndex = {};
+  function photoSubject(key) { return key.slice(6, key.lastIndexOf(":")); }
+  var photos = {
+    load: function () {
+      return kv.keys().then(function (keys) {
+        photoIndex = {};
+        keys.filter(function (k) { return typeof k === "string" && k.indexOf("photo:") === 0; }).sort().forEach(function (k) {
+          var s = photoSubject(k); (photoIndex[s] = photoIndex[s] || []).push(k);
+        });
+      });
+    },
+    list: function (subject) { return (photoIndex[subject] || []).slice(); },
+    all: function () {
+      var out = [];
+      Object.keys(photoIndex).forEach(function (s) { photoIndex[s].forEach(function (k) { out.push({ key: k, subject: s, at: Number(k.slice(k.lastIndexOf(":") + 1)) || 0 }); }); });
+      return out.sort(function (a, b) { return b.at - a.at; });
+    },
+    count: function () { var n = 0; Object.keys(photoIndex).forEach(function (s) { n += photoIndex[s].length; }); return n; },
+    get: function (key) { return kv.get(key); },
+    add: function (subject, blob) {
+      var key = "photo:" + subject + ":" + Date.now();
+      return kv.set(key, blob).then(function () { (photoIndex[subject] = photoIndex[subject] || []).push(key); return key; });
+    },
+    del: function (key) {
+      return kv.del(key).then(function () {
+        var s = photoSubject(key);
+        photoIndex[s] = (photoIndex[s] || []).filter(function (k) { return k !== key; });
+        if (!photoIndex[s].length) delete photoIndex[s];
+      });
+    }
   };
 
   /* ---------------- Data (built-in + pack) ---------------- */
@@ -1137,7 +1360,7 @@ window.LVF_GTA6 = {"collections":[{"id":"missions","name":"Story missions","grou
     profile: profile, prog: prog, dashRows: dashRows,
     isDone: isDone, setDone: setDone, isStar: isStar, setStar: setStar, colStats: colStats,
     exportBackup: exportBackup, importBackup: importBackup, mergeBackup: mergeBackup, resetProfile: resetProfile,
-    setNote: setNote, forget: forget, deviceName: deviceName,
+    setNote: setNote, forget: forget, deviceName: deviceName, photos: photos,
     addProfile: addProfile, deleteProfile: deleteProfile,
     BACKUP_KIND: BACKUP_KIND
   };
@@ -1202,20 +1425,41 @@ window.LVF_GTA6 = {"collections":[{"id":"missions","name":"Story missions","grou
     return Promise.resolve("downloaded");
   }
 
+  function filePicker(accept, multiple, done) {
+    var input = document.createElement("input");
+    input.type = "file"; input.accept = accept || ""; input.multiple = !!multiple;
+    input.style.display = "none";
+    document.body.appendChild(input);
+    input.onchange = function () { var files = Array.prototype.slice.call(input.files || []); input.remove(); done(files); };
+    input.click();
+  }
   function pickFile(accept, asDataUrl) {
     return new Promise(function (resolve, reject) {
-      var input = document.createElement("input");
-      input.type = "file";
-      input.accept = accept || "";
-      input.onchange = function () {
-        var f = input.files && input.files[0];
+      filePicker(accept, false, function (files) {
+        var f = files[0];
         if (!f) { reject(new Error("No file chosen")); return; }
         var r = new FileReader();
         r.onload = function () { resolve({ file: f, result: r.result }); };
         r.onerror = function () { reject(r.error); };
         if (asDataUrl) r.readAsDataURL(f); else r.readAsText(f);
+      });
+    });
+  }
+  /* Shrinks a picture to at most 1600px on its long side and re-encodes it as JPEG. */
+  function compressImage(file, max) {
+    max = max || 1600;
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) { if (b) resolve(b); else reject(new Error("Could not read that picture.")); }, "image/jpeg", 0.82);
       };
-      input.click();
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("That file isn't a picture this browser can open.")); };
+      img.src = url;
     });
   }
 
@@ -1257,6 +1501,148 @@ window.LVF_GTA6 = {"collections":[{"id":"missions","name":"Story missions","grou
       "</svg>";
   }
 
+  /* ---------------- Official art (rockstargames.com/VI) ----------------
+     Small pictures (480x270) are saved for offline use when the app installs; large ones
+     (1600x900) as they are viewed. The single-file copy loads them from the hosted app. */
+  var ART_CREDIT = "Official screenshot · © Rockstar Games";
+  function artBase() { return pwa.hosted ? "" : ((store.data && store.data.meta && store.data.meta.appUrl) || ""); }
+  function artUrl(slug, size) { return artBase() + "art/" + slug + "-" + (size || "s") + ".webp"; }
+  function artList(key) { return (window.LVF_ART && window.LVF_ART[key]) || []; }
+  function artLabel(key) {
+    if (key === "home") return "Jason & Lucia";
+    var d = store.data;
+    var ch = d.characters.filter(function (c) { return c.id === key; })[0];
+    if (ch) return ch.name;
+    var lo = d.lore.filter(function (e) { return e.id === key; })[0];
+    return lo ? lo.name : key;
+  }
+  function artImg(slug, opts) {
+    opts = opts || {};
+    return '<img class="art' + (opts.cls ? " " + opts.cls : "") + '" src="' + esc(artUrl(slug, "s")) + '"' +
+      (opts.thumb ? "" : ' srcset="' + esc(artUrl(slug, "s")) + " 480w, " + esc(artUrl(slug, "l")) + ' 1600w" sizes="' + (opts.sizes || "(min-width: 1100px) 760px, 100vw") + '"') +
+      ' alt="' + esc(opts.alt || "") + '" loading="' + (opts.eager ? "eager" : "lazy") + '" decoding="async">';
+  }
+  function artBanner(key, label) {
+    var list = artList(key);
+    if (!list.length) return "";
+    return '<button class="art-banner" data-act="viewArt" data-key="' + esc(key) + '" data-i="0" aria-label="View pictures of ' + esc(label || artLabel(key)) + '">' +
+      artImg(list[0], { alt: label || artLabel(key) }) + (list.length > 1 ? '<span class="art-count">' + list.length + " pictures</span>" : "") + "</button>";
+  }
+  function artStrip(key, from) {
+    var list = artList(key); from = from || 0;
+    if (list.length <= from) return "";
+    return '<div class="art-strip">' + list.slice(from).map(function (slug, i) {
+      return '<button class="art-thumb" data-act="viewArt" data-key="' + esc(key) + '" data-i="' + (i + from) + '" aria-label="Picture ' + (i + from + 1) + " of " + esc(artLabel(key)) + '">' + artImg(slug, { thumb: true }) + "</button>";
+    }).join("") + "</div>";
+  }
+  function openArt(key, i) {
+    var label = artLabel(key);
+    lightbox(artList(key).map(function (slug) { return { src: artUrl(slug, "l"), low: artUrl(slug, "s"), caption: label, credit: ART_CREDIT }; }), i);
+  }
+  // A picture that can't load (single-file copy with no connection) quietly leaves the layout.
+  document.addEventListener("error", function (ev) {
+    var t = ev.target;
+    if (!t || t.tagName !== "IMG") return;
+    if (t.classList.contains("lb-img") && t.getAttribute("data-low") && t.src.indexOf(t.getAttribute("data-low")) < 0) { t.src = t.getAttribute("data-low"); return; }
+    if (t.classList.contains("art") || t.classList.contains("lb-img")) {
+      var box = t.closest(".art-banner, .art-thumb, .hero-art-wrap, .lb-figure");
+      (box || t).classList.add("art-off");
+    }
+  }, true);
+
+  /* ---------------- My screenshots ---------------- */
+  var photoUrls = {};
+  function photoUrl(key) {
+    if (photoUrls[key]) return Promise.resolve(photoUrls[key]);
+    return store.photos.get(key).then(function (b) {
+      if (!b) return "";
+      photoUrls[key] = URL.createObjectURL(b);
+      return photoUrls[key];
+    });
+  }
+  function hydratePhotos(root) {
+    (root || document).querySelectorAll("img[data-photo]").forEach(function (img) {
+      if (img.getAttribute("src")) return;
+      photoUrl(img.getAttribute("data-photo")).then(function (u) { if (u) img.src = u; });
+    });
+  }
+  function subjectLabel(subject) {
+    var it = store.data.itemIndex[subject];
+    if (it) return it.name;
+    if (subject.indexOf("char:") === 0 || subject.indexOf("lore:") === 0) return artLabel(subject.slice(5));
+    return subject;
+  }
+  function photoStrip(subject, hint) {
+    var keys = store.photos.list(subject);
+    return '<div class="my-shots"><div class="row spread"><span class="label plain" style="margin:0">My screenshots' + (keys.length ? " · " + keys.length : "") + "</span>" +
+      '<button class="btn small" data-act="photoAdd" data-subject="' + esc(subject) + '">＋ Add screenshot</button></div>' +
+      (keys.length ? '<div class="art-strip">' + keys.map(function (k, i) {
+        return '<button class="art-thumb" data-act="photoView" data-subject="' + esc(subject) + '" data-i="' + i + '" aria-label="Screenshot ' + (i + 1) + '"><img data-photo="' + esc(k) + '" alt=""></button>';
+      }).join("") + "</div>" : '<p class="note" style="margin:6px 0 0">' + esc(hint || "Add your own in-game screenshots. They stay on this device.") + "</p>") + "</div>";
+  }
+  function afterPhotoChange(subject) {
+    var sheet = document.getElementById("sheet");
+    if (sheet.classList.contains("open") && store.data.itemIndex[subject] && LVF.shared.openItem) LVF.shared.openItem(subject);
+    else render({ keepScroll: true });
+  }
+  function addPhotos(subject) {
+    filePicker("image/*", true, function (files) {
+      if (!files.length) return;
+      var added = 0;
+      files.reduce(function (p, f) {
+        return p.then(function () { return compressImage(f); }).then(function (b) { return store.photos.add(subject, b); }).then(function () { added++; });
+      }, Promise.resolve()).catch(function (e) {
+        window.alert("Could not add that picture.\n\n" + (e && e.message ? e.message : e));
+      }).then(function () {
+        if (added) { toast(added === 1 ? "Screenshot saved on this device" : added + " screenshots saved on this device"); afterPhotoChange(subject); }
+      });
+    });
+  }
+  function openPhotos(subject, i) {
+    var label = subjectLabel(subject);
+    lightbox(store.photos.list(subject).map(function (k) { return { photo: k, caption: label, credit: "Your screenshot · saved on this device", del: k, subject: subject }; }), i);
+  }
+
+  /* ---------------- Lightbox (full-screen pictures) ---------------- */
+  var lb = { list: [], i: 0, el: null, x0: null };
+  function lightbox(list, i) {
+    if (!list.length) return;
+    if (!lb.el) {
+      lb.el = document.createElement("div");
+      lb.el.className = "lightbox"; lb.el.setAttribute("role", "dialog"); lb.el.setAttribute("aria-modal", "true"); lb.el.setAttribute("aria-label", "Picture viewer");
+      document.body.appendChild(lb.el);
+      lb.el.addEventListener("touchstart", function (e) { lb.x0 = e.touches[0].clientX; }, { passive: true });
+      lb.el.addEventListener("touchend", function (e) {
+        if (lb.x0 == null) return;
+        var dx = e.changedTouches[0].clientX - lb.x0; lb.x0 = null;
+        if (Math.abs(dx) > 50) lbStep(dx < 0 ? 1 : -1);
+      });
+      lb.el.addEventListener("click", function (e) { if (e.target === lb.el || e.target.classList.contains("lb-stage")) closeLightbox(); });
+    }
+    lb.list = list; lb.i = Math.max(0, Math.min(list.length - 1, Number(i) || 0));
+    drawLightbox();
+    lb.el.classList.add("open");
+    document.documentElement.classList.add("lb-on");
+  }
+  function drawLightbox() {
+    var x = lb.list[lb.i], n = lb.list.length;
+    lb.el.innerHTML = '<div class="lb-stage"><figure class="lb-figure">' +
+      '<img class="lb-img" alt="' + esc(x.caption || "") + '"' + (x.src ? ' src="' + esc(x.src) + '" data-low="' + esc(x.low || "") + '"' : ' data-photo="' + esc(x.photo) + '"') + ">" +
+      "</figure></div>" +
+      '<div class="lb-bar"><div class="lb-cap"><b>' + esc(x.caption || "") + "</b><span>" + esc(x.credit || "") + (n > 1 ? " · " + (lb.i + 1) + " of " + n : "") + "</span></div>" +
+      (x.del ? '<button class="btn small danger ghost" data-act="photoDel" data-key="' + esc(x.del) + '" data-subject="' + esc(x.subject) + '">Delete</button>' : "") +
+      '<button class="btn small" data-act="lbClose" aria-label="Close">✕ Close</button></div>' +
+      (n > 1 ? '<button class="lb-nav prev" data-act="lbPrev" aria-label="Previous picture">‹</button><button class="lb-nav next" data-act="lbNext" aria-label="Next picture">›</button>' : "");
+    if (x.photo) hydratePhotos(lb.el);
+  }
+  function lbStep(d) { if (lb.list.length > 1) { lb.i = (lb.i + d + lb.list.length) % lb.list.length; drawLightbox(); } }
+  function closeLightbox() {
+    if (!lb.el || !lb.el.classList.contains("open")) return false;
+    lb.el.classList.remove("open"); lb.el.innerHTML = "";
+    document.documentElement.classList.remove("lb-on");
+    return true;
+  }
+
   /* ---------------- Sheet (detail drawer) ---------------- */
   var sheetOnClose = null;
   function openSheet(html, onClose) {
@@ -1267,6 +1653,7 @@ window.LVF_GTA6 = {"collections":[{"id":"missions","name":"Story missions","grou
     document.getElementById("sheetBackdrop").classList.add("open");
     sheetOnClose = onClose || null;
     sheet.scrollTop = 0;
+    hydratePhotos(sheet);
   }
   function closeSheet() {
     var sheet = document.getElementById("sheet");
@@ -1285,34 +1672,69 @@ window.LVF_GTA6 = {"collections":[{"id":"missions","name":"Story missions","grou
     d.collections.forEach(function (c) { var s = store.colStats(c); counts["col/" + c.id] = n(s.done) + " / " + n(s.total); });
     var rows = store.dashRows();
     if (rows.length) counts.home = rows.filter(function (r) { return r.max > 0 && r.value >= r.max; }).length + " / " + rows.length;
-    counts.starred = String(Object.keys(p.star).length);
-    var total = 0; d.campaigns.forEach(function (c) { total += (c.challenges || []).length; });
-    counts.challenges = String(total);
-    counts.bios = d.characters.length + " dossiers";
-    counts.map = "Offline";
-    counts.guide = p.toolkit ? "Saved" : "";
+    var stars = Object.keys(p.star).length; if (stars) counts.starred = String(stars);
+    var total = 0, done = 0;
+    d.campaigns.forEach(function (c) { (c.challenges || []).forEach(function (ch) { total++; if (p.challenges[ch.id] && p.challenges[ch.id].done) done++; }); });
+    if (total) counts.challenges = done + " / " + total;
+    var pics = 0; Object.keys(window.LVF_ART || {}).forEach(function (k) { pics += window.LVF_ART[k].length; });
+    if (pics) counts.gallery = String(pics + store.photos.count());
     var pr = d.profiles.length + p.profiles.length; if (pr) counts.profiles = String(pr);
     if (p.garage.length) counts.garage = String(p.garage.length);
     if (p.journal.length) counts.journal = String(p.journal.length);
+    var plays = Object.keys(store.state.profiles).length; if (plays > 1) counts.profile = String(plays);
     return counts;
   }
+  /* The menu: a few named groups that fold away. The group you're in opens by itself;
+     any group you open stays open (remembered on this device). */
+  var ACTIVITY_IDS = ["robberies", "weapons", "stunts", "activities", "challenges"];
+  function navGroups() {
+    var cols = store.data.collections;
+    function colLinks(f) { return cols.filter(f).map(function (c) { return { key: "col/" + c.id, label: c.name, icon: c.icon || "•", col: c }; }); }
+    var installed = LVF.pwa && LVF.pwa.standalone();
+    return [
+      { id: "story", label: "Story", icon: "🎬", links: colLinks(function (c) { return c.group === "playthrough"; }) },
+      { id: "activities", label: "Activities", icon: "🏁", links: colLinks(function (c) { return !c.group && ACTIVITY_IDS.indexOf(c.id) >= 0; }) },
+      { id: "collectibles", label: "Collectibles", icon: "🃏", links: colLinks(function (c) { return !c.group && ACTIVITY_IDS.indexOf(c.id) < 0; }) },
+      { id: "plan", label: "Plan & track", icon: "📝", links: [
+        { key: "starred", label: "Starred for next trip", icon: "★" }, { key: "planner", label: "Session planner", icon: "🗓️" },
+        { key: "challenges", label: "Custom challenges", icon: "◇" }, { key: "journal", label: "Journal", icon: "📓" }, { key: "garage", label: "My garage", icon: "🚘" }] },
+      { id: "leonida", label: "Leonida", icon: "🌴", links: [
+        { key: "bios", label: "People & places", icon: "👤" }, { key: "gallery", label: "Gallery", icon: "🖼️" }, { key: "profiles", label: "Criminal profiles", icon: "🗂️" }]
+        .concat(colLinks(function (c) { return c.group === "reference"; }))
+        .concat([{ key: "map", label: "Offline map", icon: "🧭" }, { key: "guide", label: "Guide & toolkit", icon: "📖" }]) },
+      { id: "app", label: "App & data", icon: "⚙️", links: [
+        { key: "profile", label: "Playthroughs", icon: "👥" }, { key: "devices", label: installed ? "Sync devices" : "Install & sync", icon: "📲" },
+        { key: "settings", label: "Settings & backups", icon: "🛠️" }] }
+    ];
+  }
+  function navOpenState() { try { return JSON.parse(localStorage.getItem("lvf.nav") || "{}") || {}; } catch (e) { return {}; } }
   function renderDrawer() {
-    var d = store.data, c = navCounts(), cur = currentRoute().key;
-    function link(key, label) {
-      return '<a href="#/' + key + '" class="' + (cur === key ? "on" : "") + '"><span>' + esc(label) + "</span>" + (c[key] ? "<small>" + esc(c[key]) + "</small>" : "") + "</a>";
+    var c = navCounts(), cur = currentRoute().key, saved = navOpenState();
+    function link(l) {
+      var full = l.col && store.colStats(l.col).total && store.colStats(l.col).done >= store.colStats(l.col).total;
+      return '<a href="#/' + l.key + '" class="' + (cur === l.key ? "on" : "") + (full ? " full" : "") + '"><i aria-hidden="true">' + esc(l.icon) + "</i><span>" + esc(l.label) + "</span>" +
+        (c[l.key] ? "<small>" + esc(c[l.key]) + "</small>" : "") + "</a>";
     }
-    var html = link("garage", "My garage") + link("profile", "Profile & device save") +
-      "<h4>Your playthrough</h4>" + link("home", "Completion dashboard") +
-      d.collections.filter(function (col) { return col.group === "playthrough"; }).map(function (col) { return link("col/" + col.id, col.name); }).join("") +
-      link("starred", "Next trip & starred") +
-      link("planner", "Session planner") + link("challenges", "Custom challenges") + link("journal", "Playthrough journal") +
-      "<h4>Collections</h4>" + d.collections.filter(function (col) { return !col.group; }).map(function (col) { return link("col/" + col.id, col.name); }).join("") +
-      "<h4>Reference</h4>" + d.collections.filter(function (col) { return col.group === "reference"; }).map(function (col) { return link("col/" + col.id, col.name); }).join("") +
-      link("bios", "Character bios") + link("profiles", "Criminal profiles") + link("map", "Offline map") +
-      link("guide", "Guide & toolkit") + link("devices", LVF.pwa && LVF.pwa.standalone() ? "Sync devices" : "Install & sync") + link("settings", "Display & backups");
+    var html = '<div class="nav-top">' + link({ key: "home", label: "Home", icon: "⌂" }) + link({ key: "collections", label: "All collections", icon: "▦" }) + "</div>";
+    html += navGroups().map(function (g) {
+      if (!g.links.length) return "";
+      var here = g.links.some(function (l) { return l.key === cur; });
+      var sum = "", dn = 0, tt = 0;
+      g.links.forEach(function (l) { if (l.col) { var st = store.colStats(l.col); dn += st.done; tt += st.total; } });
+      if (tt && g.id !== "leonida") sum = pct(dn, tt) + "%";
+      return '<details class="nav-group" data-group="' + g.id + '"' + (here || saved[g.id] ? " open" : "") + ">" +
+        '<summary><i aria-hidden="true">' + esc(g.icon) + "</i><span>" + esc(g.label) + "</span>" + (sum ? "<small>" + sum + "</small>" : "") + "</summary>" +
+        '<div class="nav-links">' + g.links.map(link).join("") + "</div></details>";
+    }).join("");
     document.getElementById("nav").innerHTML = html;
     renderSaveStatus();
   }
+  document.addEventListener("toggle", function (ev) {
+    var g = ev.target && ev.target.getAttribute && ev.target.getAttribute("data-group");
+    if (!g) return;
+    var st = navOpenState(); st[g] = ev.target.open;
+    try { localStorage.setItem("lvf.nav", JSON.stringify(st)); } catch (e) { /* private mode */ }
+  }, true);
   function openDrawer() { document.getElementById("drawer").classList.add("open"); document.getElementById("drawerBackdrop").classList.add("open"); }
   function closeDrawer() { document.getElementById("drawer").classList.remove("open"); document.getElementById("drawerBackdrop").classList.remove("open"); }
 
@@ -1349,6 +1771,7 @@ window.LVF_GTA6 = {"collections":[{"id":"missions","name":"Story missions","grou
     var root = document.getElementById("view");
     root.innerHTML = view.render(r.params);
     if (view.after) view.after(root, r.params);
+    hydratePhotos(root);
     document.querySelectorAll(".bottomnav [data-nav]").forEach(function (a) {
       a.classList.toggle("on", a.getAttribute("data-nav") === (view.nav || r.name));
     });
@@ -1360,7 +1783,7 @@ window.LVF_GTA6 = {"collections":[{"id":"missions","name":"Story missions","grou
     var r = currentRoute(), view = LVF.views[r.name];
     if (view.refresh) { view.refresh(r.params); renderDrawer(); return; }
     var el = document.getElementById("results");
-    if (el && view.results) { el.innerHTML = view.results(r.params); if (view.afterResults) view.afterResults(el, r.params); }
+    if (el && view.results) { el.innerHTML = view.results(r.params); if (view.afterResults) view.afterResults(el, r.params); hydratePhotos(el); }
     else render({ keepScroll: true });
     renderDrawer();
   }
@@ -1377,7 +1800,24 @@ window.LVF_GTA6 = {"collections":[{"id":"missions","name":"Story missions","grou
       download("leonida-vice-files-backup-" + stamp + ".json", store.exportBackup());
       toast("Backup downloaded");
     },
-    go: function (el) { closeSheet(); go(el.getAttribute("data-to")); }
+    go: function (el) { closeSheet(); go(el.getAttribute("data-to")); },
+    viewArt: function (el) { openArt(el.getAttribute("data-key"), el.getAttribute("data-i")); },
+    photoAdd: function (el) { addPhotos(el.getAttribute("data-subject")); },
+    photoView: function (el) { openPhotos(el.getAttribute("data-subject"), el.getAttribute("data-i")); },
+    photoDel: function (el) {
+      var key = el.getAttribute("data-key"), subject = el.getAttribute("data-subject");
+      if (!window.confirm("Delete this screenshot from this device?")) return;
+      store.photos.del(key).then(function () {
+        if (photoUrls[key]) { URL.revokeObjectURL(photoUrls[key]); delete photoUrls[key]; }
+        lb.list = lb.list.filter(function (x) { return x.del !== key; });
+        if (lb.list.length) { lb.i = Math.min(lb.i, lb.list.length - 1); drawLightbox(); } else closeLightbox();
+        toast("Screenshot deleted");
+        afterPhotoChange(subject);
+      });
+    },
+    lbClose: closeLightbox,
+    lbPrev: function () { lbStep(-1); },
+    lbNext: function () { lbStep(1); }
   };
   function findHandler(kind, name) {
     var view = LVF.views[currentRoute().name];
@@ -1410,9 +1850,13 @@ window.LVF_GTA6 = {"collections":[{"id":"missions","name":"Story missions","grou
     if (fn) fn(ch, ev);
   });
   document.addEventListener("keydown", function (ev) {
+    if (lb.el && lb.el.classList.contains("open")) {
+      if (ev.key === "Escape") closeLightbox(); else if (ev.key === "ArrowLeft") lbStep(-1); else if (ev.key === "ArrowRight") lbStep(1);
+      return;
+    }
     if (ev.key === "Escape") { closeSheet(); closeDrawer(); }
   });
-  window.addEventListener("hashchange", function () { closeSheet(); render(); });
+  window.addEventListener("hashchange", function () { closeLightbox(); closeSheet(); closeDrawer(); render(); });
 
   function applySettings() {
     var s = store.state.settings, root = document.documentElement;
@@ -1426,6 +1870,8 @@ window.LVF_GTA6 = {"collections":[{"id":"missions","name":"Story missions","grou
     esc: esc, hash: hash, fmtTime: fmtTime, fmtDate: fmtDate, n: n, pct: pct, safeImg: safeImg,
     toast: toast, notify: notify, download: download, shareFile: shareFile, pickFile: pickFile, cardArt: cardArt, portrait: portrait,
     openSheet: openSheet, closeSheet: closeSheet, render: render, refreshResults: refreshResults,
+    artUrl: artUrl, artList: artList, artLabel: artLabel, artImg: artImg, artBanner: artBanner, artStrip: artStrip, openArt: openArt, ART_CREDIT: ART_CREDIT,
+    photoStrip: photoStrip, hydratePhotos: hydratePhotos, subjectLabel: subjectLabel, openPhotos: openPhotos, lightbox: lightbox, compressImage: compressImage,
     renderDrawer: renderDrawer, go: go, currentRoute: currentRoute, applySettings: applySettings
   };
 
@@ -1433,7 +1879,7 @@ window.LVF_GTA6 = {"collections":[{"id":"missions","name":"Story missions","grou
 
   function boot() {
     applySettings();
-    store.loadData().then(function () {
+    Promise.all([store.loadData(), store.photos.load().catch(function () {})]).then(function () {
       render();
       document.getElementById("boot").remove();
     }).catch(function (e) {
@@ -1543,7 +1989,7 @@ window.LVF_GTA6 = {"collections":[{"id":"missions","name":"Story missions","grou
     return '<div class="item' + (done ? " done" : "") + '" data-act="openItem" data-id="' + esc(it.id) + '">' +
       '<input type="checkbox" class="check" data-act="toggleDone" data-id="' + esc(it.id) + '"' + (done ? " checked" : "") + ' aria-label="Mark ' + esc(it.name) + ' done">' +
       art +
-      '<div class="item-body"><div class="item-title">' + esc(it.name) + "</div>" +
+      '<div class="item-body"><div class="item-title">' + esc(it.name) + (store.photos.list(it.id).length ? ' <span class="shot-badge" title="Has your screenshots">📷 ' + store.photos.list(it.id).length + "</span>" : "") + "</div>" +
       (sub1 ? '<div class="item-sub">' + esc(sub1) + "</div>" : "") +
       (sub2 ? '<div class="item-sub">' + esc(sub2) + "</div>" : "") + extra +
       ((it.tags || []).length ? '<div class="row" style="gap:6px;margin-top:6px">' + it.tags.map(function (t) { return '<span class="pill' + (t === "Missable" ? " warm" : "") + '">' + esc(t) + "</span>"; }).join("") + "</div>" : "") +
@@ -1573,6 +2019,7 @@ window.LVF_GTA6 = {"collections":[{"id":"missions","name":"Story missions","grou
       (it.notes ? '<div class="card" style="margin-bottom:12px"><div class="label" style="margin-top:0">Guide notes</div>' + esc(it.notes) + "</div>" : "") +
       (it.tags && it.tags.length ? '<div class="row" style="margin-bottom:12px">' + it.tags.map(function (t) { return '<span class="pill">' + esc(t) + "</span>"; }).join("") + "</div>" : "") +
       '<label class="field"><span class="label">My notes</span><textarea class="input" data-in="itemNote" data-id="' + esc(id) + '" placeholder="Anything worth remembering: route, timing, what you needed">' + esc(store.prog().notes[id] || "") + "</textarea></label>" +
+      ui.photoStrip(id, "Add a screenshot of where you found it, or what you needed. It stays on this device.") +
       '<div class="row" style="margin-top:14px">' +
       '<button class="btn ' + (done ? "" : "primary") + '" data-act="sheetDone" data-id="' + esc(id) + '">' + (done ? "Mark not done" : "Mark done") + "</button>" +
       '<button class="btn" data-act="sheetStar" data-id="' + esc(id) + '">' + (star ? "★ Unstar" : "☆ Star for next trip") + "</button>" +
@@ -2051,9 +2498,12 @@ window.LVF_GTA6 = {"collections":[{"id":"missions","name":"Story missions","grou
       var recent = Object.keys(p.done).map(function (id) { return { id: id, t: p.done[id], it: d.itemIndex[id] }; })
         .filter(function (x) { return x.it; }).sort(function (a, b) { return b.t - a.t; }).slice(0, 5);
 
-      return '<section class="hero"><div class="eyebrow">The Goodtime State / Collector\'s edition</div>' +
-        "<h2>Your Leonida. Every last detail.</h2><p>Missions, cards, flamingos, stunts and every scan between them. Pick your next obsession and make the session yours.</p></section>" +
-        '<div class="row" style="margin-top:22px"><a class="btn primary" href="#/planner">Plan tonight\'s session</a><a class="btn" href="#/bios">Browse characters &amp; lore</a><a class="btn" href="#/challenges">Continue custom challenges</a></div>' +
+var lead = ui.artList("home")[0];
+      return '<section class="hero' + (lead ? " has-art" : "") + '">' +
+        (lead ? '<button class="hero-art-wrap" data-act="viewArt" data-key="home" data-i="0" aria-label="View Jason and Lucia pictures">' + ui.artImg(lead, { cls: "hero-art", eager: true, sizes: "(min-width: 1100px) 900px, 100vw" }) + "</button>" : "") +
+        '<div class="hero-text"><div class="eyebrow">The Goodtime State</div>' +
+        "<h2>Your Leonida. Every last detail.</h2><p>Missions, cards, flamingos, stunts and every scan between them.</p></div></section>" +
+        '<div class="row" style="margin-top:18px"><a class="btn primary" href="#/planner">Plan tonight\'s session</a><a class="btn" href="#/bios">People &amp; places</a><a class="btn" href="#/gallery">Gallery</a></div>' +
         '<div class="section-title">100% completion checklist</div>' +
         '<div class="card"><div class="row spread"><div><div class="big" style="font-family:var(--display);font-size:2rem;color:var(--cream)">' + avg + '%</div><div class="muted small">' + rowsDone + " of " + rows.length + " requirements met</div></div>" +
         '<button class="btn" data-act="dashAdd">＋ Add a row</button></div>' +
@@ -2137,6 +2587,31 @@ window.LVF_GTA6 = {"collections":[{"id":"missions","name":"Story missions","grou
     store.save();
     return true;
   }
+  /* ---------------- All collections ---------------- */
+  var HUB = [
+    ["Story", function (c) { return c.group === "playthrough"; }],
+    ["Activities", function (c) { return !c.group && ["robberies", "weapons", "stunts", "activities", "challenges"].indexOf(c.id) >= 0; }],
+    ["Collectibles", function (c) { return !c.group && ["robberies", "weapons", "stunts", "activities", "challenges"].indexOf(c.id) < 0; }],
+    ["Reference", function (c) { return c.group === "reference"; }]
+  ];
+  LVF.views.collections = {
+    head: function () { return { title: "All collections", sub: "Everything you can tick off, grouped." }; },
+    nav: "collections",
+    render: function () {
+      var cols = store.data.collections;
+      return HUB.map(function (g) {
+        var list = cols.filter(g[1]);
+        if (!list.length) return "";
+        return '<div class="section-title">' + esc(g[0]) + '</div><div class="hub">' + list.map(function (c) {
+          var st = store.colStats(c), full = st.total && st.done >= st.total;
+          return '<a class="hub-tile' + (full ? " full" : "") + '" href="#/col/' + esc(c.id) + '"><span class="hub-ico" aria-hidden="true">' + esc(c.icon || "•") + "</span>" +
+            '<span class="hub-body"><span class="hub-name">' + esc(c.name) + '</span><span class="hub-count">' + ui.n(st.done) + " / " + ui.n(st.total) + "</span>" +
+            '<span class="bar"><i style="width:' + ui.pct(st.done, st.total) + '%"></i></span></span></a>';
+        }).join("") + "</div>";
+      }).join("");
+    }
+  };
+
   LVF.views.planner = {
     head: function () { return { title: "Session planner", sub: "Turn starred targets and challenges into a plan for tonight." }; },
     render: function () {
@@ -2487,9 +2962,10 @@ window.LVF_GTA6 = {"collections":[{"id":"missions","name":"Story missions","grou
     var locked = contacts.length - open.length;
     var names = {};
     store.data.characters.forEach(function (c) { names[c.id] = c.name; });
-    var img = ui.safeImg(ch.image);
-    return '<div class="card dossier" id="dossier-' + esc(ch.id) + '">' +
-      '<div class="portrait">' + (img ? '<img src="' + esc(img) + '" alt="" style="width:100%;display:block">' : ui.portrait(ch)) + "</div>" +
+    var img = ui.safeImg(ch.image), art = ui.artList(ch.id).length;
+    var pic = art ? ui.artBanner(ch.id, ch.name) + ui.artStrip(ch.id, 1) :
+      '<div class="portrait">' + (img ? '<img src="' + esc(img) + '" alt="" style="width:100%;display:block">' : ui.portrait(ch)) + "</div>";
+    return '<div class="card dossier' + (art ? " has-art" : "") + '" id="dossier-' + esc(ch.id) + '">' + (art ? '<div class="dossier-art">' + pic + "</div>" : pic) +
       "<div><h3>" + esc(ch.name) + '</h3><div class="role">' + esc(ch.role || "") + "</div>" +
       (ch.region ? '<span class="pill lav">' + esc(ch.region) + "</span>" : "") +
       '<p style="margin:10px 0 0">' + esc(ch.bio || "") + "</p>" +
@@ -2500,27 +2976,31 @@ window.LVF_GTA6 = {"collections":[{"id":"missions","name":"Story missions","grou
       (open.length ? '<div class="small muted" style="margin-top:12px">Contact notes up to ' + esc(chapterName(chapter)) + "</div><ul>" + open.map(function (c) { return "<li><strong>" + esc(chapterName(Number(c.chapter) || 1)) + ":</strong> " + esc(c.text) + "</li>"; }).join("") + "</ul>" : "") +
       (locked ? '<p class="locked small">' + locked + " more contact note" + (locked > 1 ? "s unlock" : " unlocks") + " in later chapters.</p>" : "") +
       '<label class="field"><span class="label plain">My observations</span><textarea class="input" style="min-height:64px" data-in="bioNote" data-id="' + esc(ch.id) + '" placeholder="What you have learned about them">' + esc(store.prog().charNotes[ch.id] || "") + "</textarea></label>" +
+      ui.photoStrip("char:" + ch.id, "Add your own screenshots of " + ch.name + ". They stay on this device.") +
       "</div></div>";
   }
   function loreCard(e) {
     var key = "lore:" + e.id;
-    var img = ui.safeImg(e.image);
-    return '<div class="card"><div class="eyebrow">' + esc(e.tag || "") + '</div><h3 style="font-family:var(--display);font-weight:400;font-size:1.6rem;text-transform:uppercase;color:var(--cream)">' + esc(e.name) + "</h3>" +
-      (img ? '<img src="' + esc(img) + '" alt="" style="width:100%;border-radius:8px;margin:8px 0">' : "") +
+    var img = ui.safeImg(e.image), art = ui.artList(e.id).length;
+    return '<div class="card lore' + (art ? " has-art" : "") + '">' + (art ? '<div class="lore-art">' + ui.artBanner(e.id, e.name) + ui.artStrip(e.id, 1) + "</div>" : "") +
+      '<div class="eyebrow">' + esc(e.tag || "") + '</div><h3 class="lore-name">' + esc(e.name) + "</h3>" +
+      (img && !art ? '<img src="' + esc(img) + '" alt="" style="width:100%;border-radius:8px;margin:8px 0">' : "") +
       '<p style="margin:6px 0 0">' + esc(e.text || "") + "</p>" +
-      '<label class="field"><span class="label plain">My notes</span><textarea class="input" style="min-height:56px" data-in="bioNote" data-id="' + esc(key) + '">' + esc(store.prog().charNotes[key] || "") + "</textarea></label></div>";
+      '<label class="field"><span class="label plain">My notes</span><textarea class="input" style="min-height:56px" data-in="bioNote" data-id="' + esc(key) + '">' + esc(store.prog().charNotes[key] || "") + "</textarea></label>" +
+      (e.section === "places" ? ui.photoStrip(key, "Add your own screenshots of " + e.name + ". They stay on this device.") : "") + "</div>";
   }
   LVF.views.bios = {
-    head: function () { return { title: "Characters & lore", sub: "People, places, connections and chapter-aware contact notes." }; },
+    head: function () { return { title: "People & places", sub: "Who's who in Leonida, where they operate, and your own notes." }; },
+    nav: "bios",
     render: function () {
       var secs = store.data.loreSections;
       if (!secs.some(function (s) { return s.id === bUI.section; })) bUI.section = secs[0].id;
-      return '<div class="intro"><h2 class="display">Character bios &amp; Leonida lore</h2><p>Read the story setup, follow named connections and keep your own observations. Contact details follow the chapter you select.</p></div>' +
-        '<label class="field"><span class="label">Reference section</span><select class="input" data-in="bioSection">' +
-        secs.map(function (s) { return '<option value="' + esc(s.id) + '"' + (s.id === bUI.section ? " selected" : "") + ">" + esc(s.name) + "</option>"; }).join("") + "</select></label>" +
-        '<label class="field"><span class="label plain">Search this reference section</span><input class="input" type="search" data-in="bioSearch" value="' + esc(bUI.q) + '" placeholder="Search this reference section"></label>' +
-        '<label class="field"><span class="label">Story reached</span><select class="input" data-in="bioChapter">' +
-        chapterOptions().map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === store.profile().chapter ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select></label>" +
+      return '<div class="seg" role="tablist">' + secs.map(function (s) {
+          return '<button role="tab" aria-selected="' + (s.id === bUI.section) + '" class="' + (s.id === bUI.section ? "on" : "") + '" data-act="bioTab" data-id="' + esc(s.id) + '">' + esc(s.name.replace("Character dossiers", "People").replace("Regions & places", "Places").replace("Businesses & crews", "Businesses")) + "</button>";
+        }).join("") + "</div>" +
+        '<div class="row filters"><input class="input" type="search" data-in="bioSearch" value="' + esc(bUI.q) + '" placeholder="Search" aria-label="Search this section" style="flex:2;min-width:160px">' +
+        '<select class="input" data-in="bioChapter" aria-label="Story reached" style="flex:1;min-width:150px">' +
+        chapterOptions().map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === store.profile().chapter ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select></div>" +
         '<div id="results">' + this.results() + "</div>";
     },
     results: function () {
@@ -2538,6 +3018,7 @@ window.LVF_GTA6 = {"collections":[{"id":"missions","name":"Story missions","grou
         (entries.length ? '<div class="cards">' + entries.map(loreCard).join("") + "</div>" : '<div class="empty">Nothing here yet.</div>');
     },
     act: {
+      bioTab: function (el) { bUI.section = el.getAttribute("data-id"); bUI.q = ""; ui.render({ keepScroll: true }); },
       bioJump: function (el) {
         var t = document.getElementById("dossier-" + el.getAttribute("data-id"));
         if (t) { t.scrollIntoView({ behavior: "smooth", block: "start" }); t.style.borderColor = "var(--peach)"; setTimeout(function () { t.style.borderColor = ""; }, 1500); }
@@ -2550,6 +3031,64 @@ window.LVF_GTA6 = {"collections":[{"id":"missions","name":"Story missions","grou
       bioNote: function (el) {
         var id = el.getAttribute("data-id");
         store.setNote("charNotes", id, el.value);
+      }
+    }
+  };
+
+  /* ---------------- Gallery ---------------- */
+  var gUI = { saving: false, done: 0, total: 0 };
+  function gallerySection(title, keys) {
+    keys = keys.filter(function (k) { return ui.artList(k).length; });
+    if (!keys.length) return "";
+    return '<div class="section-title">' + esc(title) + "</div>" + keys.map(function (k) {
+      var list = ui.artList(k);
+      return '<div class="gal-row"><div class="gal-head"><b>' + esc(ui.artLabel(k)) + '</b><span class="muted small">' + list.length + " pictures</span></div>" +
+        '<div class="gal-grid">' + list.map(function (slug, i) {
+          return '<button class="art-thumb" data-act="viewArt" data-key="' + esc(k) + '" data-i="' + i + '" aria-label="' + esc(ui.artLabel(k)) + ", picture " + (i + 1) + '">' + ui.artImg(slug, { thumb: true }) + "</button>";
+        }).join("") + "</div></div>";
+    }).join("");
+  }
+  LVF.views.gallery = {
+    head: function () { return { title: "Gallery", sub: "Official GTA VI screenshots, and the ones you've taken." }; },
+    nav: "gallery",
+    render: function () {
+      var d = store.data, mine = store.photos.all();
+      var offline = "";
+      if (LVF.pwa.hosted && "caches" in window) {
+        offline = gUI.saving ? '<p class="note">Saving pictures… ' + gUI.done + " of " + gUI.total + "</p>" :
+          '<button class="btn small" data-act="galSave">Save all pictures for offline (about 6 MB)</button>';
+      }
+      return '<div class="row spread gal-top"><p class="muted small" style="margin:0">Tap a picture to see it full screen. ' + esc(ui.ART_CREDIT) + ", from rockstargames.com/VI.</p>" + offline + "</div>" +
+        gallerySection("The leads", ["home"]) +
+        gallerySection("People", d.characters.map(function (c) { return c.id; })) +
+        gallerySection("Places", d.lore.filter(function (e) { return e.section === "places"; }).map(function (e) { return e.id; })) +
+        '<div class="section-title">Your screenshots</div>' +
+        (mine.length ? '<div class="gal-grid">' + mine.map(function (x) {
+          var i = store.photos.list(x.subject).indexOf(x.key);
+          return '<button class="art-thumb" data-act="photoView" data-subject="' + esc(x.subject) + '" data-i="' + i + '" aria-label="' + esc(ui.subjectLabel(x.subject)) + '"><img data-photo="' + esc(x.key) + '" alt=""><span class="cap">' + esc(ui.subjectLabel(x.subject)) + "</span></button>";
+        }).join("") + "</div>" :
+          '<div class="empty">None yet. Open any collectible, person or place and tap <b>Add screenshot</b> to keep your own pictures of where you found things. They stay on this device.</div>');
+    },
+    act: {
+      galSave: function () {
+        var urls = [];
+        Object.keys(window.LVF_ART || {}).forEach(function (k) { window.LVF_ART[k].forEach(function (slug) { urls.push(ui.artUrl(slug, "l"), ui.artUrl(slug, "s")); }); });
+        gUI.saving = true; gUI.done = 0; gUI.total = urls.length; ui.render({ keepScroll: true });
+        var failed = 0, next = 0;
+        function worker() {
+          if (next >= urls.length) return Promise.resolve();
+          var u = urls[next++];
+          return fetch(u).then(function (r) { if (!r.ok) failed++; }, function () { failed++; }).then(function () {
+            gUI.done++;
+            var note = document.querySelector(".gal-top .note");
+            if (note) note.textContent = "Saving pictures… " + gUI.done + " of " + gUI.total;
+            return worker();
+          });
+        }
+        Promise.all([worker(), worker(), worker(), worker()]).then(function () {
+          gUI.saving = false; ui.render({ keepScroll: true });
+          ui.toast(failed ? failed + " pictures could not be saved. Try again when you're online." : "All pictures saved for offline use");
+        });
       }
     }
   };
@@ -2652,7 +3191,7 @@ window.LVF_GTA6 = {"collections":[{"id":"missions","name":"Story missions","grou
         '<p class="note">Saved on this device with the current playthrough.</p>' +
         '<div class="section-title">Sources &amp; credits</div><div class="card"><p class="muted" style="margin-top:0">The built-in GTA 6 data was compiled from these public guides. Locations are community-reported. Look the originals up for photos and full walkthroughs.</p><ul style="margin:0;padding-left:20px">' +
         (d.sources || []).map(function (s) { return '<li style="margin:6px 0">' + esc(s.name) + '<br><span class="small muted" style="word-break:break-all">' + esc(s.url) + "</span>" + (s.note ? '<br><span class="small muted">' + esc(s.note) + "</span>" : "") + "</li>"; }).join("") +
-        '</ul><p class="note">Character and place dossiers are written from Rockstar\'s public pre-release material. Unofficial fan companion, not affiliated with Rockstar Games or Take-Two Interactive.</p></div>' +
+        '</ul><p class="note">Official screenshots in People &amp; places and the Gallery are &copy; Rockstar Games, from rockstargames.com/VI, shown here in a free, non-commercial fan app. Character and place dossiers are written from Rockstar\'s public pre-release material. Unofficial fan companion, not affiliated with Rockstar Games or Take-Two Interactive.</p></div>' +
         d.guide.map(function (g) {
           return '<div class="section-title">' + esc(g.title) + '</div><div class="card"><ul style="margin:0;padding-left:20px">' +
             (Array.isArray(g.body) ? g.body : [g.body]).map(function (b) { return '<li style="margin:6px 0">' + esc(b) + "</li>"; }).join("") + "</ul></div>";

@@ -54,20 +54,41 @@
     return Promise.resolve("downloaded");
   }
 
+  function filePicker(accept, multiple, done) {
+    var input = document.createElement("input");
+    input.type = "file"; input.accept = accept || ""; input.multiple = !!multiple;
+    input.style.display = "none";
+    document.body.appendChild(input);
+    input.onchange = function () { var files = Array.prototype.slice.call(input.files || []); input.remove(); done(files); };
+    input.click();
+  }
   function pickFile(accept, asDataUrl) {
     return new Promise(function (resolve, reject) {
-      var input = document.createElement("input");
-      input.type = "file";
-      input.accept = accept || "";
-      input.onchange = function () {
-        var f = input.files && input.files[0];
+      filePicker(accept, false, function (files) {
+        var f = files[0];
         if (!f) { reject(new Error("No file chosen")); return; }
         var r = new FileReader();
         r.onload = function () { resolve({ file: f, result: r.result }); };
         r.onerror = function () { reject(r.error); };
         if (asDataUrl) r.readAsDataURL(f); else r.readAsText(f);
+      });
+    });
+  }
+  /* Shrinks a picture to at most 1600px on its long side and re-encodes it as JPEG. */
+  function compressImage(file, max) {
+    max = max || 1600;
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) { if (b) resolve(b); else reject(new Error("Could not read that picture.")); }, "image/jpeg", 0.82);
       };
-      input.click();
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("That file isn't a picture this browser can open.")); };
+      img.src = url;
     });
   }
 
@@ -109,6 +130,148 @@
       "</svg>";
   }
 
+  /* ---------------- Official art (rockstargames.com/VI) ----------------
+     Small pictures (480x270) are saved for offline use when the app installs; large ones
+     (1600x900) as they are viewed. The single-file copy loads them from the hosted app. */
+  var ART_CREDIT = "Official screenshot · © Rockstar Games";
+  function artBase() { return pwa.hosted ? "" : ((store.data && store.data.meta && store.data.meta.appUrl) || ""); }
+  function artUrl(slug, size) { return artBase() + "art/" + slug + "-" + (size || "s") + ".webp"; }
+  function artList(key) { return (window.LVF_ART && window.LVF_ART[key]) || []; }
+  function artLabel(key) {
+    if (key === "home") return "Jason & Lucia";
+    var d = store.data;
+    var ch = d.characters.filter(function (c) { return c.id === key; })[0];
+    if (ch) return ch.name;
+    var lo = d.lore.filter(function (e) { return e.id === key; })[0];
+    return lo ? lo.name : key;
+  }
+  function artImg(slug, opts) {
+    opts = opts || {};
+    return '<img class="art' + (opts.cls ? " " + opts.cls : "") + '" src="' + esc(artUrl(slug, "s")) + '"' +
+      (opts.thumb ? "" : ' srcset="' + esc(artUrl(slug, "s")) + " 480w, " + esc(artUrl(slug, "l")) + ' 1600w" sizes="' + (opts.sizes || "(min-width: 1100px) 760px, 100vw") + '"') +
+      ' alt="' + esc(opts.alt || "") + '" loading="' + (opts.eager ? "eager" : "lazy") + '" decoding="async">';
+  }
+  function artBanner(key, label) {
+    var list = artList(key);
+    if (!list.length) return "";
+    return '<button class="art-banner" data-act="viewArt" data-key="' + esc(key) + '" data-i="0" aria-label="View pictures of ' + esc(label || artLabel(key)) + '">' +
+      artImg(list[0], { alt: label || artLabel(key) }) + (list.length > 1 ? '<span class="art-count">' + list.length + " pictures</span>" : "") + "</button>";
+  }
+  function artStrip(key, from) {
+    var list = artList(key); from = from || 0;
+    if (list.length <= from) return "";
+    return '<div class="art-strip">' + list.slice(from).map(function (slug, i) {
+      return '<button class="art-thumb" data-act="viewArt" data-key="' + esc(key) + '" data-i="' + (i + from) + '" aria-label="Picture ' + (i + from + 1) + " of " + esc(artLabel(key)) + '">' + artImg(slug, { thumb: true }) + "</button>";
+    }).join("") + "</div>";
+  }
+  function openArt(key, i) {
+    var label = artLabel(key);
+    lightbox(artList(key).map(function (slug) { return { src: artUrl(slug, "l"), low: artUrl(slug, "s"), caption: label, credit: ART_CREDIT }; }), i);
+  }
+  // A picture that can't load (single-file copy with no connection) quietly leaves the layout.
+  document.addEventListener("error", function (ev) {
+    var t = ev.target;
+    if (!t || t.tagName !== "IMG") return;
+    if (t.classList.contains("lb-img") && t.getAttribute("data-low") && t.src.indexOf(t.getAttribute("data-low")) < 0) { t.src = t.getAttribute("data-low"); return; }
+    if (t.classList.contains("art") || t.classList.contains("lb-img")) {
+      var box = t.closest(".art-banner, .art-thumb, .hero-art-wrap, .lb-figure");
+      (box || t).classList.add("art-off");
+    }
+  }, true);
+
+  /* ---------------- My screenshots ---------------- */
+  var photoUrls = {};
+  function photoUrl(key) {
+    if (photoUrls[key]) return Promise.resolve(photoUrls[key]);
+    return store.photos.get(key).then(function (b) {
+      if (!b) return "";
+      photoUrls[key] = URL.createObjectURL(b);
+      return photoUrls[key];
+    });
+  }
+  function hydratePhotos(root) {
+    (root || document).querySelectorAll("img[data-photo]").forEach(function (img) {
+      if (img.getAttribute("src")) return;
+      photoUrl(img.getAttribute("data-photo")).then(function (u) { if (u) img.src = u; });
+    });
+  }
+  function subjectLabel(subject) {
+    var it = store.data.itemIndex[subject];
+    if (it) return it.name;
+    if (subject.indexOf("char:") === 0 || subject.indexOf("lore:") === 0) return artLabel(subject.slice(5));
+    return subject;
+  }
+  function photoStrip(subject, hint) {
+    var keys = store.photos.list(subject);
+    return '<div class="my-shots"><div class="row spread"><span class="label plain" style="margin:0">My screenshots' + (keys.length ? " · " + keys.length : "") + "</span>" +
+      '<button class="btn small" data-act="photoAdd" data-subject="' + esc(subject) + '">＋ Add screenshot</button></div>' +
+      (keys.length ? '<div class="art-strip">' + keys.map(function (k, i) {
+        return '<button class="art-thumb" data-act="photoView" data-subject="' + esc(subject) + '" data-i="' + i + '" aria-label="Screenshot ' + (i + 1) + '"><img data-photo="' + esc(k) + '" alt=""></button>';
+      }).join("") + "</div>" : '<p class="note" style="margin:6px 0 0">' + esc(hint || "Add your own in-game screenshots. They stay on this device.") + "</p>") + "</div>";
+  }
+  function afterPhotoChange(subject) {
+    var sheet = document.getElementById("sheet");
+    if (sheet.classList.contains("open") && store.data.itemIndex[subject] && LVF.shared.openItem) LVF.shared.openItem(subject);
+    else render({ keepScroll: true });
+  }
+  function addPhotos(subject) {
+    filePicker("image/*", true, function (files) {
+      if (!files.length) return;
+      var added = 0;
+      files.reduce(function (p, f) {
+        return p.then(function () { return compressImage(f); }).then(function (b) { return store.photos.add(subject, b); }).then(function () { added++; });
+      }, Promise.resolve()).catch(function (e) {
+        window.alert("Could not add that picture.\n\n" + (e && e.message ? e.message : e));
+      }).then(function () {
+        if (added) { toast(added === 1 ? "Screenshot saved on this device" : added + " screenshots saved on this device"); afterPhotoChange(subject); }
+      });
+    });
+  }
+  function openPhotos(subject, i) {
+    var label = subjectLabel(subject);
+    lightbox(store.photos.list(subject).map(function (k) { return { photo: k, caption: label, credit: "Your screenshot · saved on this device", del: k, subject: subject }; }), i);
+  }
+
+  /* ---------------- Lightbox (full-screen pictures) ---------------- */
+  var lb = { list: [], i: 0, el: null, x0: null };
+  function lightbox(list, i) {
+    if (!list.length) return;
+    if (!lb.el) {
+      lb.el = document.createElement("div");
+      lb.el.className = "lightbox"; lb.el.setAttribute("role", "dialog"); lb.el.setAttribute("aria-modal", "true"); lb.el.setAttribute("aria-label", "Picture viewer");
+      document.body.appendChild(lb.el);
+      lb.el.addEventListener("touchstart", function (e) { lb.x0 = e.touches[0].clientX; }, { passive: true });
+      lb.el.addEventListener("touchend", function (e) {
+        if (lb.x0 == null) return;
+        var dx = e.changedTouches[0].clientX - lb.x0; lb.x0 = null;
+        if (Math.abs(dx) > 50) lbStep(dx < 0 ? 1 : -1);
+      });
+      lb.el.addEventListener("click", function (e) { if (e.target === lb.el || e.target.classList.contains("lb-stage")) closeLightbox(); });
+    }
+    lb.list = list; lb.i = Math.max(0, Math.min(list.length - 1, Number(i) || 0));
+    drawLightbox();
+    lb.el.classList.add("open");
+    document.documentElement.classList.add("lb-on");
+  }
+  function drawLightbox() {
+    var x = lb.list[lb.i], n = lb.list.length;
+    lb.el.innerHTML = '<div class="lb-stage"><figure class="lb-figure">' +
+      '<img class="lb-img" alt="' + esc(x.caption || "") + '"' + (x.src ? ' src="' + esc(x.src) + '" data-low="' + esc(x.low || "") + '"' : ' data-photo="' + esc(x.photo) + '"') + ">" +
+      "</figure></div>" +
+      '<div class="lb-bar"><div class="lb-cap"><b>' + esc(x.caption || "") + "</b><span>" + esc(x.credit || "") + (n > 1 ? " · " + (lb.i + 1) + " of " + n : "") + "</span></div>" +
+      (x.del ? '<button class="btn small danger ghost" data-act="photoDel" data-key="' + esc(x.del) + '" data-subject="' + esc(x.subject) + '">Delete</button>' : "") +
+      '<button class="btn small" data-act="lbClose" aria-label="Close">✕ Close</button></div>' +
+      (n > 1 ? '<button class="lb-nav prev" data-act="lbPrev" aria-label="Previous picture">‹</button><button class="lb-nav next" data-act="lbNext" aria-label="Next picture">›</button>' : "");
+    if (x.photo) hydratePhotos(lb.el);
+  }
+  function lbStep(d) { if (lb.list.length > 1) { lb.i = (lb.i + d + lb.list.length) % lb.list.length; drawLightbox(); } }
+  function closeLightbox() {
+    if (!lb.el || !lb.el.classList.contains("open")) return false;
+    lb.el.classList.remove("open"); lb.el.innerHTML = "";
+    document.documentElement.classList.remove("lb-on");
+    return true;
+  }
+
   /* ---------------- Sheet (detail drawer) ---------------- */
   var sheetOnClose = null;
   function openSheet(html, onClose) {
@@ -119,6 +282,7 @@
     document.getElementById("sheetBackdrop").classList.add("open");
     sheetOnClose = onClose || null;
     sheet.scrollTop = 0;
+    hydratePhotos(sheet);
   }
   function closeSheet() {
     var sheet = document.getElementById("sheet");
@@ -137,34 +301,69 @@
     d.collections.forEach(function (c) { var s = store.colStats(c); counts["col/" + c.id] = n(s.done) + " / " + n(s.total); });
     var rows = store.dashRows();
     if (rows.length) counts.home = rows.filter(function (r) { return r.max > 0 && r.value >= r.max; }).length + " / " + rows.length;
-    counts.starred = String(Object.keys(p.star).length);
-    var total = 0; d.campaigns.forEach(function (c) { total += (c.challenges || []).length; });
-    counts.challenges = String(total);
-    counts.bios = d.characters.length + " dossiers";
-    counts.map = "Offline";
-    counts.guide = p.toolkit ? "Saved" : "";
+    var stars = Object.keys(p.star).length; if (stars) counts.starred = String(stars);
+    var total = 0, done = 0;
+    d.campaigns.forEach(function (c) { (c.challenges || []).forEach(function (ch) { total++; if (p.challenges[ch.id] && p.challenges[ch.id].done) done++; }); });
+    if (total) counts.challenges = done + " / " + total;
+    var pics = 0; Object.keys(window.LVF_ART || {}).forEach(function (k) { pics += window.LVF_ART[k].length; });
+    if (pics) counts.gallery = String(pics + store.photos.count());
     var pr = d.profiles.length + p.profiles.length; if (pr) counts.profiles = String(pr);
     if (p.garage.length) counts.garage = String(p.garage.length);
     if (p.journal.length) counts.journal = String(p.journal.length);
+    var plays = Object.keys(store.state.profiles).length; if (plays > 1) counts.profile = String(plays);
     return counts;
   }
+  /* The menu: a few named groups that fold away. The group you're in opens by itself;
+     any group you open stays open (remembered on this device). */
+  var ACTIVITY_IDS = ["robberies", "weapons", "stunts", "activities", "challenges"];
+  function navGroups() {
+    var cols = store.data.collections;
+    function colLinks(f) { return cols.filter(f).map(function (c) { return { key: "col/" + c.id, label: c.name, icon: c.icon || "•", col: c }; }); }
+    var installed = LVF.pwa && LVF.pwa.standalone();
+    return [
+      { id: "story", label: "Story", icon: "🎬", links: colLinks(function (c) { return c.group === "playthrough"; }) },
+      { id: "activities", label: "Activities", icon: "🏁", links: colLinks(function (c) { return !c.group && ACTIVITY_IDS.indexOf(c.id) >= 0; }) },
+      { id: "collectibles", label: "Collectibles", icon: "🃏", links: colLinks(function (c) { return !c.group && ACTIVITY_IDS.indexOf(c.id) < 0; }) },
+      { id: "plan", label: "Plan & track", icon: "📝", links: [
+        { key: "starred", label: "Starred for next trip", icon: "★" }, { key: "planner", label: "Session planner", icon: "🗓️" },
+        { key: "challenges", label: "Custom challenges", icon: "◇" }, { key: "journal", label: "Journal", icon: "📓" }, { key: "garage", label: "My garage", icon: "🚘" }] },
+      { id: "leonida", label: "Leonida", icon: "🌴", links: [
+        { key: "bios", label: "People & places", icon: "👤" }, { key: "gallery", label: "Gallery", icon: "🖼️" }, { key: "profiles", label: "Criminal profiles", icon: "🗂️" }]
+        .concat(colLinks(function (c) { return c.group === "reference"; }))
+        .concat([{ key: "map", label: "Offline map", icon: "🧭" }, { key: "guide", label: "Guide & toolkit", icon: "📖" }]) },
+      { id: "app", label: "App & data", icon: "⚙️", links: [
+        { key: "profile", label: "Playthroughs", icon: "👥" }, { key: "devices", label: installed ? "Sync devices" : "Install & sync", icon: "📲" },
+        { key: "settings", label: "Settings & backups", icon: "🛠️" }] }
+    ];
+  }
+  function navOpenState() { try { return JSON.parse(localStorage.getItem("lvf.nav") || "{}") || {}; } catch (e) { return {}; } }
   function renderDrawer() {
-    var d = store.data, c = navCounts(), cur = currentRoute().key;
-    function link(key, label) {
-      return '<a href="#/' + key + '" class="' + (cur === key ? "on" : "") + '"><span>' + esc(label) + "</span>" + (c[key] ? "<small>" + esc(c[key]) + "</small>" : "") + "</a>";
+    var c = navCounts(), cur = currentRoute().key, saved = navOpenState();
+    function link(l) {
+      var full = l.col && store.colStats(l.col).total && store.colStats(l.col).done >= store.colStats(l.col).total;
+      return '<a href="#/' + l.key + '" class="' + (cur === l.key ? "on" : "") + (full ? " full" : "") + '"><i aria-hidden="true">' + esc(l.icon) + "</i><span>" + esc(l.label) + "</span>" +
+        (c[l.key] ? "<small>" + esc(c[l.key]) + "</small>" : "") + "</a>";
     }
-    var html = link("garage", "My garage") + link("profile", "Profile & device save") +
-      "<h4>Your playthrough</h4>" + link("home", "Completion dashboard") +
-      d.collections.filter(function (col) { return col.group === "playthrough"; }).map(function (col) { return link("col/" + col.id, col.name); }).join("") +
-      link("starred", "Next trip & starred") +
-      link("planner", "Session planner") + link("challenges", "Custom challenges") + link("journal", "Playthrough journal") +
-      "<h4>Collections</h4>" + d.collections.filter(function (col) { return !col.group; }).map(function (col) { return link("col/" + col.id, col.name); }).join("") +
-      "<h4>Reference</h4>" + d.collections.filter(function (col) { return col.group === "reference"; }).map(function (col) { return link("col/" + col.id, col.name); }).join("") +
-      link("bios", "Character bios") + link("profiles", "Criminal profiles") + link("map", "Offline map") +
-      link("guide", "Guide & toolkit") + link("devices", LVF.pwa && LVF.pwa.standalone() ? "Sync devices" : "Install & sync") + link("settings", "Display & backups");
+    var html = '<div class="nav-top">' + link({ key: "home", label: "Home", icon: "⌂" }) + link({ key: "collections", label: "All collections", icon: "▦" }) + "</div>";
+    html += navGroups().map(function (g) {
+      if (!g.links.length) return "";
+      var here = g.links.some(function (l) { return l.key === cur; });
+      var sum = "", dn = 0, tt = 0;
+      g.links.forEach(function (l) { if (l.col) { var st = store.colStats(l.col); dn += st.done; tt += st.total; } });
+      if (tt && g.id !== "leonida") sum = pct(dn, tt) + "%";
+      return '<details class="nav-group" data-group="' + g.id + '"' + (here || saved[g.id] ? " open" : "") + ">" +
+        '<summary><i aria-hidden="true">' + esc(g.icon) + "</i><span>" + esc(g.label) + "</span>" + (sum ? "<small>" + sum + "</small>" : "") + "</summary>" +
+        '<div class="nav-links">' + g.links.map(link).join("") + "</div></details>";
+    }).join("");
     document.getElementById("nav").innerHTML = html;
     renderSaveStatus();
   }
+  document.addEventListener("toggle", function (ev) {
+    var g = ev.target && ev.target.getAttribute && ev.target.getAttribute("data-group");
+    if (!g) return;
+    var st = navOpenState(); st[g] = ev.target.open;
+    try { localStorage.setItem("lvf.nav", JSON.stringify(st)); } catch (e) { /* private mode */ }
+  }, true);
   function openDrawer() { document.getElementById("drawer").classList.add("open"); document.getElementById("drawerBackdrop").classList.add("open"); }
   function closeDrawer() { document.getElementById("drawer").classList.remove("open"); document.getElementById("drawerBackdrop").classList.remove("open"); }
 
@@ -201,6 +400,7 @@
     var root = document.getElementById("view");
     root.innerHTML = view.render(r.params);
     if (view.after) view.after(root, r.params);
+    hydratePhotos(root);
     document.querySelectorAll(".bottomnav [data-nav]").forEach(function (a) {
       a.classList.toggle("on", a.getAttribute("data-nav") === (view.nav || r.name));
     });
@@ -212,7 +412,7 @@
     var r = currentRoute(), view = LVF.views[r.name];
     if (view.refresh) { view.refresh(r.params); renderDrawer(); return; }
     var el = document.getElementById("results");
-    if (el && view.results) { el.innerHTML = view.results(r.params); if (view.afterResults) view.afterResults(el, r.params); }
+    if (el && view.results) { el.innerHTML = view.results(r.params); if (view.afterResults) view.afterResults(el, r.params); hydratePhotos(el); }
     else render({ keepScroll: true });
     renderDrawer();
   }
@@ -229,7 +429,24 @@
       download("leonida-vice-files-backup-" + stamp + ".json", store.exportBackup());
       toast("Backup downloaded");
     },
-    go: function (el) { closeSheet(); go(el.getAttribute("data-to")); }
+    go: function (el) { closeSheet(); go(el.getAttribute("data-to")); },
+    viewArt: function (el) { openArt(el.getAttribute("data-key"), el.getAttribute("data-i")); },
+    photoAdd: function (el) { addPhotos(el.getAttribute("data-subject")); },
+    photoView: function (el) { openPhotos(el.getAttribute("data-subject"), el.getAttribute("data-i")); },
+    photoDel: function (el) {
+      var key = el.getAttribute("data-key"), subject = el.getAttribute("data-subject");
+      if (!window.confirm("Delete this screenshot from this device?")) return;
+      store.photos.del(key).then(function () {
+        if (photoUrls[key]) { URL.revokeObjectURL(photoUrls[key]); delete photoUrls[key]; }
+        lb.list = lb.list.filter(function (x) { return x.del !== key; });
+        if (lb.list.length) { lb.i = Math.min(lb.i, lb.list.length - 1); drawLightbox(); } else closeLightbox();
+        toast("Screenshot deleted");
+        afterPhotoChange(subject);
+      });
+    },
+    lbClose: closeLightbox,
+    lbPrev: function () { lbStep(-1); },
+    lbNext: function () { lbStep(1); }
   };
   function findHandler(kind, name) {
     var view = LVF.views[currentRoute().name];
@@ -262,9 +479,13 @@
     if (fn) fn(ch, ev);
   });
   document.addEventListener("keydown", function (ev) {
+    if (lb.el && lb.el.classList.contains("open")) {
+      if (ev.key === "Escape") closeLightbox(); else if (ev.key === "ArrowLeft") lbStep(-1); else if (ev.key === "ArrowRight") lbStep(1);
+      return;
+    }
     if (ev.key === "Escape") { closeSheet(); closeDrawer(); }
   });
-  window.addEventListener("hashchange", function () { closeSheet(); render(); });
+  window.addEventListener("hashchange", function () { closeLightbox(); closeSheet(); closeDrawer(); render(); });
 
   function applySettings() {
     var s = store.state.settings, root = document.documentElement;
@@ -278,6 +499,8 @@
     esc: esc, hash: hash, fmtTime: fmtTime, fmtDate: fmtDate, n: n, pct: pct, safeImg: safeImg,
     toast: toast, notify: notify, download: download, shareFile: shareFile, pickFile: pickFile, cardArt: cardArt, portrait: portrait,
     openSheet: openSheet, closeSheet: closeSheet, render: render, refreshResults: refreshResults,
+    artUrl: artUrl, artList: artList, artLabel: artLabel, artImg: artImg, artBanner: artBanner, artStrip: artStrip, openArt: openArt, ART_CREDIT: ART_CREDIT,
+    photoStrip: photoStrip, hydratePhotos: hydratePhotos, subjectLabel: subjectLabel, openPhotos: openPhotos, lightbox: lightbox, compressImage: compressImage,
     renderDrawer: renderDrawer, go: go, currentRoute: currentRoute, applySettings: applySettings
   };
 
@@ -285,7 +508,7 @@
 
   function boot() {
     applySettings();
-    store.loadData().then(function () {
+    Promise.all([store.loadData(), store.photos.load().catch(function () {})]).then(function () {
       render();
       document.getElementById("boot").remove();
     }).catch(function (e) {

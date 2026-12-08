@@ -25,7 +25,7 @@
     return '<div class="item' + (done ? " done" : "") + '" data-act="openItem" data-id="' + esc(it.id) + '">' +
       '<input type="checkbox" class="check" data-act="toggleDone" data-id="' + esc(it.id) + '"' + (done ? " checked" : "") + ' aria-label="Mark ' + esc(it.name) + ' done">' +
       art +
-      '<div class="item-body"><div class="item-title">' + esc(it.name) + "</div>" +
+      '<div class="item-body"><div class="item-title">' + esc(it.name) + (store.photos.list(it.id).length ? ' <span class="shot-badge" title="Has your screenshots">📷 ' + store.photos.list(it.id).length + "</span>" : "") + "</div>" +
       (sub1 ? '<div class="item-sub">' + esc(sub1) + "</div>" : "") +
       (sub2 ? '<div class="item-sub">' + esc(sub2) + "</div>" : "") + extra +
       ((it.tags || []).length ? '<div class="row" style="gap:6px;margin-top:6px">' + it.tags.map(function (t) { return '<span class="pill' + (t === "Missable" ? " warm" : "") + '">' + esc(t) + "</span>"; }).join("") + "</div>" : "") +
@@ -55,6 +55,7 @@
       (it.notes ? '<div class="card" style="margin-bottom:12px"><div class="label" style="margin-top:0">Guide notes</div>' + esc(it.notes) + "</div>" : "") +
       (it.tags && it.tags.length ? '<div class="row" style="margin-bottom:12px">' + it.tags.map(function (t) { return '<span class="pill">' + esc(t) + "</span>"; }).join("") + "</div>" : "") +
       '<label class="field"><span class="label">My notes</span><textarea class="input" data-in="itemNote" data-id="' + esc(id) + '" placeholder="Anything worth remembering: route, timing, what you needed">' + esc(store.prog().notes[id] || "") + "</textarea></label>" +
+      ui.photoStrip(id, "Add a screenshot of where you found it, or what you needed. It stays on this device.") +
       '<div class="row" style="margin-top:14px">' +
       '<button class="btn ' + (done ? "" : "primary") + '" data-act="sheetDone" data-id="' + esc(id) + '">' + (done ? "Mark not done" : "Mark done") + "</button>" +
       '<button class="btn" data-act="sheetStar" data-id="' + esc(id) + '">' + (star ? "★ Unstar" : "☆ Star for next trip") + "</button>" +

@@ -102,7 +102,43 @@
   var kv = {
     get: function (k) { return idb("readonly", function (s) { return s.get(k); }).catch(function () { return undefined; }); },
     set: function (k, v) { return idb("readwrite", function (s) { return s.put(v, k); }); },
-    del: function (k) { return idb("readwrite", function (s) { return s.delete(k); }); }
+    del: function (k) { return idb("readwrite", function (s) { return s.delete(k); }); },
+    keys: function () { return idb("readonly", function (s) { return s.getAllKeys(); }).then(function (k) { return k || []; }).catch(function () { return []; }); }
+  };
+
+  /* ---------------- My screenshots ----------------
+     Pictures the player attaches to an item, a character ("char:<id>") or a place ("lore:<id>").
+     Stored on this device only, in IndexedDB as "photo:<subject>:<timestamp>" -> Blob. */
+  var photoIndex = {};
+  function photoSubject(key) { return key.slice(6, key.lastIndexOf(":")); }
+  var photos = {
+    load: function () {
+      return kv.keys().then(function (keys) {
+        photoIndex = {};
+        keys.filter(function (k) { return typeof k === "string" && k.indexOf("photo:") === 0; }).sort().forEach(function (k) {
+          var s = photoSubject(k); (photoIndex[s] = photoIndex[s] || []).push(k);
+        });
+      });
+    },
+    list: function (subject) { return (photoIndex[subject] || []).slice(); },
+    all: function () {
+      var out = [];
+      Object.keys(photoIndex).forEach(function (s) { photoIndex[s].forEach(function (k) { out.push({ key: k, subject: s, at: Number(k.slice(k.lastIndexOf(":") + 1)) || 0 }); }); });
+      return out.sort(function (a, b) { return b.at - a.at; });
+    },
+    count: function () { var n = 0; Object.keys(photoIndex).forEach(function (s) { n += photoIndex[s].length; }); return n; },
+    get: function (key) { return kv.get(key); },
+    add: function (subject, blob) {
+      var key = "photo:" + subject + ":" + Date.now();
+      return kv.set(key, blob).then(function () { (photoIndex[subject] = photoIndex[subject] || []).push(key); return key; });
+    },
+    del: function (key) {
+      return kv.del(key).then(function () {
+        var s = photoSubject(key);
+        photoIndex[s] = (photoIndex[s] || []).filter(function (k) { return k !== key; });
+        if (!photoIndex[s].length) delete photoIndex[s];
+      });
+    }
   };
 
   /* ---------------- Data (built-in + pack) ---------------- */
@@ -377,7 +413,7 @@
     profile: profile, prog: prog, dashRows: dashRows,
     isDone: isDone, setDone: setDone, isStar: isStar, setStar: setStar, colStats: colStats,
     exportBackup: exportBackup, importBackup: importBackup, mergeBackup: mergeBackup, resetProfile: resetProfile,
-    setNote: setNote, forget: forget, deviceName: deviceName,
+    setNote: setNote, forget: forget, deviceName: deviceName, photos: photos,
     addProfile: addProfile, deleteProfile: deleteProfile,
     BACKUP_KIND: BACKUP_KIND
   };
