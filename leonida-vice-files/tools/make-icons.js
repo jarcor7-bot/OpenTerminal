@@ -23,7 +23,10 @@ function page(size, pad, bg) {
   const jobs = [
     ["icon-192.png", 192, 0, "transparent"],
     ["icon-512.png", 512, 0, "transparent"],
-    ["icon-512-maskable.png", 512, 52, "#1a0f2a"]
+    ["icon-512-maskable.png", 512, 52, "#1a0f2a"],
+    // iOS fills transparent home-screen icons with black and rounds the corners itself,
+    // so the apple-touch-icon is opaque and edge to edge.
+    ["apple-touch-icon.png", 180, 0, "#1a0f2a"]
   ];
   for (const [name, size, pad, bg] of jobs) {
     await p.setViewportSize({ width: size, height: size });

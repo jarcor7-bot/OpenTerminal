@@ -11,7 +11,7 @@
     ui.pickFile(".json,application/json").then(function (r) {
       var obj;
       try { obj = JSON.parse(r.result); } catch (e) { throw new Error("That file is not valid JSON."); }
-      if (obj && obj.kind === store.BACKUP_KIND) throw new Error("That is a progress backup. Use 'Import backup' instead.");
+      if (obj && obj.kind === store.BACKUP_KIND) throw new Error("That is a progress backup. Use 'Bring in progress' under Install & sync, or 'Restore backup'.");
       return store.importPack(obj);
     }).then(function (count) {
       ui.toast("Data pack loaded: " + ui.n(count) + " entries");
@@ -94,8 +94,7 @@
       bioChapter: function (el) { store.profile().chapter = Number(el.value) || 1; store.save(); ui.refreshResults(); },
       bioNote: function (el) {
         var id = el.getAttribute("data-id");
-        if (el.value.trim()) store.prog().charNotes[id] = el.value; else delete store.prog().charNotes[id];
-        store.save();
+        store.setNote("charNotes", id, el.value);
       }
     }
   };
@@ -154,7 +153,7 @@
       },
       cpDelete: function (el) {
         if (!window.confirm("Delete this profile?")) return;
-        var p = store.prog(); p.profiles = p.profiles.filter(function (x) { return x.id !== el.getAttribute("data-id"); });
+        var p = store.prog(); p.profiles = p.profiles.filter(function (x) { return x.id !== el.getAttribute("data-id"); }); store.forget(el.getAttribute("data-id"));
         store.save(); ui.closeSheet(); ui.refreshResults();
       }
     },
@@ -162,8 +161,7 @@
       cpSearch: function (el) { cpUI.q = el.value; ui.refreshResults(); },
       cpNote: function (el) {
         var k = "prof:" + el.getAttribute("data-id");
-        if (el.value.trim()) store.prog().charNotes[k] = el.value; else delete store.prog().charNotes[k];
-        store.save();
+        store.setNote("charNotes", k, el.value);
       }
     }
   };
@@ -219,6 +217,87 @@
     }
   };
 
+  /* ---------------- Install & sync ---------------- */
+  var INSTALL_STEPS = {
+    iphone: ["Open this page in <b>Safari</b>.", "Tap <b>Share</b> (the square with an arrow) in the toolbar.", "Scroll down, tap <b>Add to Home Screen</b>, then <b>Add</b>."],
+    ipad: ["Open this page in <b>Safari</b>.", "Tap <b>Share</b> (the square with an arrow) at the top right.", "Tap <b>Add to Home Screen</b>, then <b>Add</b>."],
+    "mac-safari": ["In Safari's menu bar choose <b>File &rsaquo; Add to Dock</b> (macOS Sonoma or later).", "Click <b>Add</b>. Vice Files opens in its own window from the Dock or Launchpad."],
+    "mac-chromium": ["Click the <b>install icon</b> at the right end of the address bar,", "or open the browser menu: Chrome <b>&#8942; &rsaquo; Cast, save and share &rsaquo; Install page as app</b>; Edge <b>&middot;&middot;&middot; &rsaquo; Apps &rsaquo; Install this site as an app</b>."],
+    "win-chromium": ["Click the <b>install icon</b> at the right end of the address bar,", "or open the browser menu: Edge <b>&middot;&middot;&middot; &rsaquo; Apps &rsaquo; Install this site as an app</b>; Chrome <b>&#8942; &rsaquo; Cast, save and share &rsaquo; Install page as app</b>.", "It then appears in the Start menu and can be pinned to the taskbar."],
+    "mac-firefox": ["Firefox can't install web apps. Open this page in <b>Safari</b> (File &rsaquo; Add to Dock), <b>Chrome</b> or <b>Edge</b> instead."],
+    "win-firefox": ["Firefox can't install web apps. Open this page in <b>Edge</b> or <b>Chrome</b> instead."],
+    android: ["Open the browser menu (&#8942;) and tap <b>Install app</b> or <b>Add to Home screen</b>."],
+    other: ["Use your browser's <b>Install</b> or <b>Add to Home Screen</b> option."]
+  };
+  function backupName() {
+    return "vice-files-progress-" + store.deviceName().replace(/\s+/g, "-").toLowerCase() + "-" + new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-") + ".json";
+  }
+  LVF.views.devices = {
+    head: function () { return { title: "Install & sync", sub: "Put Vice Files on your iPhone and computer, and carry your progress between them." }; },
+    render: function () {
+      var pwa = LVF.pwa, st = store.state, plat = pwa.platform(), url = (store.data.meta || {}).appUrl;
+      var install;
+      if (pwa.standalone()) {
+        install = '<p style="margin-top:0"><span class="ok-badge">&#10003; Installed on this device</span></p>' +
+          '<p class="muted">It opens from your home screen, Dock or Start menu, works with no connection, and picks up new versions by itself when you\'re online.</p>';
+      } else if (!pwa.hosted) {
+        install = '<p class="muted" style="margin-top:0">You\'re using the <b>single-file copy</b>. It works offline, but browsers only install apps opened from a web address.</p>' +
+          (url ? '<p>Open the installable version on each device:<br><a href="' + esc(url) + '" target="_blank" rel="noopener" style="word-break:break-all">' + esc(url) + "</a></p>" :
+            '<p class="muted">Host the app folder (see the README), then open that address on each device.</p>') +
+          '<p class="note">Your progress here stays in this file\'s storage. Use <b>Send progress</b> below, then <b>Bring in progress</b> in the installed app.</p>';
+      } else if (pwa.prompt) {
+        install = '<p class="muted" style="margin-top:0">Install it like a normal app: its own window and icon, and it works with no connection.</p>' +
+          '<div class="row"><button class="btn primary" data-act="installApp">Install Vice Files</button></div>';
+      } else {
+        install = '<p class="muted" style="margin-top:0">Install it like a normal app: its own icon and window, and it works with no connection.</p>' +
+          '<ol class="install-steps">' + (INSTALL_STEPS[plat] || INSTALL_STEPS.other).map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>";
+      }
+      var last = [];
+      if (st.lastExport) last.push("Last sent from this device: " + ui.fmtDate(st.lastExport) + ", " + ui.fmtTime(st.lastExport));
+      if (st.lastMerge) last.push("Last brought in from " + esc(st.lastMerge.from) + ": " + ui.fmtDate(st.lastMerge.at) + ", " + ui.fmtTime(st.lastMerge.at));
+      return '<div class="section-title" style="margin-top:0">Install on this device</div><div class="card">' + install + "</div>" +
+
+        '<div class="section-title">Move progress between devices</div><div class="card">' +
+        '<p class="muted" style="margin-top:0">Each device keeps its own progress. To carry it across:</p>' +
+        '<ol class="install-steps"><li>On the device you just played on, tap <b>Send progress</b>.</li>' +
+        "<li>Get the file to the other device: AirDrop to a Mac, or save it to iCloud Drive, OneDrive or Google Drive, or email it to yourself.</li>" +
+        "<li>On the other device, tap <b>Bring in progress</b> and pick the file.</li></ol>" +
+        '<p class="note">Bringing in <b>merges</b>: ticks, stars and notes from both devices are kept, and if you un-ticked or deleted something, the newest change wins. Playthroughs with the same name are combined. Nothing is lost by syncing both ways.</p>' +
+        '<div class="row"><button class="btn primary" data-act="sendProgress">Send progress</button>' +
+        '<button class="btn" data-act="mergeProgress">Bring in progress</button></div>' +
+        (last.length ? '<p class="note">' + last.join("<br>") + "</p>" : "") + "</div>" +
+
+        '<div class="section-title">Keep it safe</div><div class="card">' +
+        '<p class="note" id="storageInfo" style="margin-top:0">Checking storage…</p>' +
+        '<div class="row"><button class="btn small" data-act="persist">Ask the browser to keep this data</button>' +
+        '<button class="btn small ghost" data-act="go" data-to="settings">Full backups &amp; restore</button></div></div>';
+    },
+    after: function (root) { LVF.views.settings.after(root); },
+    act: {
+      installApp: function () {
+        LVF.pwa.install().then(function (ok) { if (!ok) ui.toast("Not installed. You can install it any time from here."); ui.render({ keepScroll: true }); });
+      },
+      sendProgress: function () {
+        ui.shareFile(backupName(), store.exportBackup(), "Vice Files progress").then(function (how) {
+          if (how === "downloaded") ui.toast("Progress file saved to Downloads");
+          else if (how === "shared") ui.toast("Progress sent");
+          ui.render({ keepScroll: true });
+        });
+      },
+      mergeProgress: function () {
+        ui.pickFile(".json,application/json,text/plain").then(function (r) {
+          var obj;
+          try { obj = JSON.parse(r.result); } catch (e) { throw new Error("That file is not valid JSON."); }
+          if (!obj || obj.kind !== store.BACKUP_KIND) throw new Error("That is not a Vice Files progress file." + (obj && obj.collections ? " It looks like a data pack: import it under Display & backups." : ""));
+          var res = store.mergeBackup(obj);
+          ui.render({ keepScroll: true });
+          ui.toast("Merged from " + res.from + ": " + ui.n(res.newTicks) + " new tick" + (res.newTicks === 1 ? "" : "s") + (res.added.length ? ", " + res.added.length + " playthrough added" : ""));
+        }).catch(function (e) { if (e && e.message !== "No file chosen") window.alert("Could not bring in that file.\n\n" + e.message); });
+      },
+      persist: function (el) { LVF.views.settings.act.persist(el); }
+    }
+  };
+
   /* ---------------- Display & backups ---------------- */
   function templatePack() {
     return {
@@ -260,8 +339,8 @@
         '<p class="note">Progress is stored by entry id, so replacing a pack with an updated version keeps your ticks, stars and notes.</p></div>' +
 
         '<div class="section-title">Backups</div><div class="card">' +
-        '<p class="muted" style="margin-top:0">A backup holds every playthrough: ticks, stars, notes, challenges, journal, garage, pins and settings. It does not include the data pack or map image.</p>' +
-        '<div class="row"><button class="btn primary" data-act="exportBackup">Export backup</button><button class="btn" data-act="backupImport">Import backup</button></div>' +
+        '<p class="muted" style="margin-top:0">A backup holds every playthrough: ticks, stars, notes, challenges, journal, garage, pins and settings. It does not include the data pack or map image. To use Vice Files on more than one device, use <a href="#/devices">Install &amp; sync</a>, which merges instead of replacing.</p>' +
+        '<div class="row"><button class="btn primary" data-act="exportBackup">Export backup</button><button class="btn" data-act="backupImport">Restore backup (replaces everything)</button></div>' +
         '<p class="note" id="storageInfo">Checking storage…</p>' +
         '<div class="row"><button class="btn small" data-act="persist">Ask the browser to keep this data</button></div></div>' +
 

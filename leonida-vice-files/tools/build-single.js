@@ -20,13 +20,25 @@ if (/url\("\.\.\//.test(css)) throw new Error("Unresolved relative url() left in
 html = html.replace('<link rel="stylesheet" href="css/app.css">', () => `<style>\n${css}\n</style>`);
 html = html.replace('<link rel="manifest" href="manifest.webmanifest">\n', "");
 html = html.replace('href="icons/icon.svg"', () => `href="${svgData("icons/icon.svg")}"`);
-html = html.replace('<link rel="apple-touch-icon" href="icons/icon-192.png">', () => `<link rel="apple-touch-icon" href="data:image/png;base64,${b64("icons/icon-192.png")}">`);
+html = html.replace('<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">', () => `<link rel="apple-touch-icon" href="data:image/png;base64,${b64("icons/apple-touch-icon.png")}">`);
 
 html = html.replace(/<script src="(js\/[^"]+)"><\/script>/g, (_, src) => {
   const code = read(src).replace(/<\/script/gi, "<\\/script");
   return `<script>\n/* ${src} */\n${code}\n</script>`;
 });
 if (/src="js\//.test(html) || /href="(css|icons)\//.test(html)) throw new Error("Unresolved local reference left in HTML");
+
+// Stamp the service worker's cache name with a hash of everything it caches, so an
+// installed copy of the PWA sees a new version whenever any app file changes.
+const swPath = path.join(root, "sw.js");
+let sw = fs.readFileSync(swPath, "utf8");
+const assets = JSON.parse(sw.match(/var ASSETS = (\[[\s\S]*?\]);/)[1].replace(/'/g, '"'));
+const hash = require("crypto").createHash("sha256");
+for (const a of assets) if (a !== "./") hash.update(fs.readFileSync(path.join(root, a)));
+const version = "lvf-" + hash.digest("hex").slice(0, 10);
+sw = sw.replace(/var CACHE = "[^"]*";/, `var CACHE = "${version}";`);
+fs.writeFileSync(swPath, sw);
+console.log("service worker cache", version);
 
 fs.mkdirSync(path.join(root, "dist"), { recursive: true });
 const out = path.join(root, "dist", "leonida-vice-files.html");

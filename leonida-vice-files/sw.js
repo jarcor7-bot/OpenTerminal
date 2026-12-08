@@ -1,10 +1,10 @@
 /* Leonida Vice Files service worker: cache the whole app on install, serve it offline. */
-var CACHE = "lvf-v3";
+var CACHE = "lvf-17a54a3685"; // stamped by tools/build-single.js from a hash of ASSETS
 var ASSETS = [
   "./", "index.html", "manifest.webmanifest",
   "css/app.css", "fonts/anton.woff2",
   "js/data.js", "js/gta6-data.js", "js/store.js", "js/app.js", "js/views-collect.js", "js/views-play.js", "js/views-ref.js",
-  "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-512-maskable.png",
+  "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-512-maskable.png", "icons/apple-touch-icon.png",
   "icons/skyline.svg", "icons/mapgrid.svg"
 ];
 

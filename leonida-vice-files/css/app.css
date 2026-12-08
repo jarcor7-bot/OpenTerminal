@@ -340,6 +340,11 @@ html[data-compact="1"] .thumb { width: 56px; }
   opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; max-width: 90vw; text-align: center;
 }
 .toast.show { opacity: 1; transform: translateX(-50%); }
+.toast.sticky { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+.toast-btn { background: #2a1726; color: var(--peach); border: 0; border-radius: 99px; padding: 6px 14px; font: inherit; font-weight: 800; cursor: pointer; }
+.install-steps { margin: 6px 0 4px; padding-left: 20px; }
+.install-steps li { margin: 6px 0; }
+.ok-badge { display: inline-block; background: rgba(120, 220, 160, .16); color: #9ff0c0; border-radius: 99px; padding: 4px 12px; font-weight: 700; }
 
 /* ---------- Wide screens ---------- */
 @media (min-width: 1100px) {

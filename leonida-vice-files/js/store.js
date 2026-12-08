@@ -19,6 +19,9 @@
   function blankProgress() {
     return {
       done: {}, star: {}, notes: {},
+      /* When something was un-ticked, un-starred, edited or deleted. Used to merge progress
+         from another device so the newest change wins (see mergeBackup). */
+      cleared: {}, unstarred: {}, noteAt: {}, removed: {},
       charNotes: {}, challenges: {},
       dashboard: [], dashVals: {}, garage: [], journal: [], profiles: [],
       planner: { title: "", budget: 120, items: [] },
@@ -203,9 +206,26 @@
   function prog() { return profile().progress; }
 
   function isDone(id) { return !!prog().done[id]; }
-  function setDone(id, on) { if (on) prog().done[id] = Date.now(); else delete prog().done[id]; save(); }
+  function setDone(id, on) {
+    var p = prog();
+    if (on) { p.done[id] = Date.now(); delete p.cleared[id]; } else { delete p.done[id]; p.cleared[id] = Date.now(); }
+    save();
+  }
   function isStar(id) { return !!prog().star[id]; }
-  function setStar(id, on) { if (on) prog().star[id] = Date.now(); else delete prog().star[id]; save(); }
+  function setStar(id, on) {
+    var p = prog();
+    if (on) { p.star[id] = Date.now(); delete p.unstarred[id]; } else { delete p.star[id]; p.unstarred[id] = Date.now(); }
+    save();
+  }
+  /* Item notes ("notes") and bio/profile notes ("charNotes"), stamped so merges keep the newest. */
+  function setNote(map, id, value) {
+    var p = prog();
+    if (value && value.trim()) p[map][id] = value; else delete p[map][id];
+    p.noteAt[map + ":" + id] = Date.now();
+    save();
+  }
+  /* Call when deleting a journal entry, garage car, pin, checklist row or challenge record. */
+  function forget(id) { prog().removed[id] = Date.now(); }
 
   function colStats(c) {
     var p = prog(), done = 0;
@@ -243,7 +263,90 @@
 
   /* ---------------- Backup ---------------- */
   function exportBackup() {
-    return { kind: BACKUP_KIND, version: 1, exportedAt: new Date().toISOString(), state: state };
+    state.lastExport = Date.now();
+    save();
+    return { kind: BACKUP_KIND, version: 1, exportedAt: new Date().toISOString(), device: deviceName(), state: state };
+  }
+  function deviceName() {
+    var ua = navigator.userAgent;
+    return /iPhone/.test(ua) ? "iPhone" : /iPad|Macintosh.*Mobile/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" :
+      /Mac/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows PC" : "another device";
+  }
+
+  /* ---------------- Merge progress from another device ----------------
+     Ticks and stars: whichever of "set" or "cleared" happened last wins.
+     Notes: the newest edit wins. Lists (journal, garage, pins, checklist rows, custom
+     profiles): joined by id, minus anything deleted on either device; this device's copy
+     wins when both edited the same entry. Typed checklist values: the higher one. */
+  function mergeStamped(onA, offA, onB, offB) {
+    var on = {}, off = {};
+    var keys = {};
+    [onA, offA, onB, offB].forEach(function (m) { Object.keys(m || {}).forEach(function (k) { keys[k] = 1; }); });
+    Object.keys(keys).forEach(function (k) {
+      var set = Math.max(Number((onA || {})[k]) || 0, Number((onB || {})[k]) || 0);
+      var clr = Math.max(Number((offA || {})[k]) || 0, Number((offB || {})[k]) || 0);
+      if (set && set >= clr) on[k] = set; else if (clr) off[k] = clr;
+    });
+    return [on, off];
+  }
+  function mergeProgress(a, b) {
+    var m = Object.assign(blankProgress(), a);
+    var r = mergeStamped(a.done, a.cleared, b.done, b.cleared); m.done = r[0]; m.cleared = r[1];
+    r = mergeStamped(a.star, a.unstarred, b.star, b.unstarred); m.star = r[0]; m.unstarred = r[1];
+    ["notes", "charNotes"].forEach(function (map) {
+      var out = {}, keys = Object.assign({}, b[map], a[map]);
+      Object.keys(b.noteAt || {}).concat(Object.keys(a.noteAt || {})).forEach(function (k) { if (k.indexOf(map + ":") === 0) keys[k.slice(map.length + 1)] = 1; });
+      Object.keys(keys).forEach(function (id) {
+        var k = map + ":" + id, ta = Number((a.noteAt || {})[k]) || 0, tb = Number((b.noteAt || {})[k]) || 0;
+        var v = tb > ta ? (b[map] || {})[id] : ((a[map] || {})[id] != null ? a[map][id] : (ta ? undefined : (b[map] || {})[id]));
+        if (v) out[id] = v;
+      });
+      m[map] = out;
+    });
+    m.noteAt = Object.assign({}, b.noteAt, a.noteAt);
+    Object.keys(b.noteAt || {}).forEach(function (k) { m.noteAt[k] = Math.max(Number(m.noteAt[k]) || 0, Number(b.noteAt[k]) || 0); });
+    m.removed = Object.assign({}, b.removed, a.removed);
+    ["journal", "garage", "pins", "dashboard", "profiles"].forEach(function (list) {
+      var seen = {}, out = [];
+      (a[list] || []).concat(b[list] || []).forEach(function (x) {
+        if (!x || !x.id || seen[x.id] || m.removed[x.id]) return;
+        seen[x.id] = 1; out.push(x);
+      });
+      m[list] = out;
+    });
+    m.journal.sort(function (x, y) { return (y.created || 0) - (x.created || 0); });
+    m.challenges = Object.assign({}, b.challenges, a.challenges);
+    Object.keys(m.challenges).forEach(function (id) { if (m.removed[id]) delete m.challenges[id]; });
+    m.dashVals = Object.assign({}, b.dashVals);
+    Object.keys(a.dashVals || {}).forEach(function (k) { m.dashVals[k] = Math.max(Number(a.dashVals[k]) || 0, Number(m.dashVals[k]) || 0); });
+    m.seen = Object.assign({}, b.seen, a.seen);
+    if (!m.toolkit) m.toolkit = b.toolkit || "";
+    if (!(m.planner && m.planner.items && m.planner.items.length) && b.planner) m.planner = b.planner;
+    return m;
+  }
+  /* Returns a summary: how many ticks arrived and which playthroughs were merged or added. */
+  function mergeBackup(obj) {
+    if (!obj || obj.kind !== BACKUP_KIND || !obj.state) throw new Error("This is not a Leonida Vice Files backup.");
+    var inc = normalise(JSON.parse(JSON.stringify(obj.state)));
+    var before = 0, after = 0, merged = [], added = [];
+    Object.keys(state.profiles).forEach(function (id) { before += Object.keys(state.profiles[id].progress.done).length; });
+    Object.keys(inc.profiles).forEach(function (id) {
+      var p = inc.profiles[id];
+      var local = state.profiles[id] || Object.keys(state.profiles).map(function (k) { return state.profiles[k]; })
+        .filter(function (x) { return x.name.trim().toLowerCase() === p.name.trim().toLowerCase(); })[0];
+      if (local) {
+        local.progress = mergeProgress(local.progress, p.progress);
+        local.chapter = Math.max(local.chapter || 1, p.chapter || 1);
+        if (!local.platform && p.platform) local.platform = p.platform;
+        merged.push(local.name);
+      } else {
+        state.profiles[id] = p; added.push(p.name);
+      }
+    });
+    Object.keys(state.profiles).forEach(function (id) { after += Object.keys(state.profiles[id].progress.done).length; });
+    state.lastMerge = { at: Date.now(), from: obj.device || "another device", exportedAt: obj.exportedAt };
+    save(true);
+    return { merged: merged, added: added, newTicks: Math.max(0, after - before), from: obj.device || "another device" };
   }
   function importBackup(obj) {
     if (!obj || obj.kind !== BACKUP_KIND || !obj.state) throw new Error("This is not a Leonida Vice Files backup.");
@@ -273,7 +376,8 @@
     loadData: loadData, importPack: importPack, removePack: removePack, validatePack: validatePack,
     profile: profile, prog: prog, dashRows: dashRows,
     isDone: isDone, setDone: setDone, isStar: isStar, setStar: setStar, colStats: colStats,
-    exportBackup: exportBackup, importBackup: importBackup, resetProfile: resetProfile,
+    exportBackup: exportBackup, importBackup: importBackup, mergeBackup: mergeBackup, resetProfile: resetProfile,
+    setNote: setNote, forget: forget, deviceName: deviceName,
     addProfile: addProfile, deleteProfile: deleteProfile,
     BACKUP_KIND: BACKUP_KIND
   };

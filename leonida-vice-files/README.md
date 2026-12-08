@@ -6,20 +6,61 @@ network: everything runs in the browser and progress is saved on the device.
 
 It's an unofficial fan companion, not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.
 
-## Two ways to use it
+## Install it on iPhone, Windows and Mac
 
-**1. Single file (simplest).** Open `dist/leonida-vice-files.html` in any modern browser: double-click it,
-AirDrop it to a phone, or put it in a cloud-drive folder. Everything is inside that one file (about 560 KB):
-styles, font, icons, scripts and all the GTA 6 data. It works with no connection, but it can't be "installed"
-as a home-screen app.
+Vice Files is a Progressive Web App: one web address that installs like a normal app on every device, opens in
+its own window, and works with no connection after the first visit.
 
-**2. Installable app (PWA).** Host this folder on any static web server (GitHub Pages, Netlify, a local
-`python3 -m http.server`) and open `index.html`. On first visit a service worker caches the whole app. After
-that it opens with no connection, and you can **Add to Home Screen** (iOS Safari: Share → Add to Home Screen;
-Android Chrome: menu → Install app).
+Open **https://jarcor7-bot.github.io/openterminal/** (once it's hosted, see below), then:
 
-> Browser storage is per site. The single file and a hosted copy keep **separate** progress. Use
-> **Export backup** and **Import backup** to move progress between them or to a new device.
+| Device | How to install |
+|---|---|
+| iPhone / iPad | In **Safari**: Share → **Add to Home Screen** → Add |
+| Windows | In **Edge** or **Chrome**: the install icon at the right of the address bar, or menu → Apps / Cast, save and share → Install |
+| Mac | In **Safari** (macOS Sonoma+): File → **Add to Dock**. In **Chrome** or **Edge**: the install icon in the address bar |
+| Android | In **Chrome**: menu → **Install app** |
+
+The app's **Install & sync** screen (in the menu) shows the right steps for the device you're on, and an Install
+button where the browser offers one. Firefox can't install web apps; it still runs the app in a tab.
+
+Updates install themselves: when you're online the app checks for a new version each time it comes to the
+front, and shows **"A new version is ready · Reload"**.
+
+### Move progress between devices
+
+Each device keeps its own progress (there is no account or server). To carry it across, open **Install & sync**:
+
+1. On the device you just played on, tap **Send progress**. On iPhone this opens the share sheet (AirDrop to your
+   Mac, save to Files / iCloud Drive, Mail…); on a computer it saves a `.json` file to Downloads.
+2. On the other device, tap **Bring in progress** and pick that file.
+
+Bringing in **merges** rather than replaces: ticks, stars, notes, journal entries, garage cars, pins and custom
+checklist rows from both devices are kept. If you un-ticked or deleted something, the newer change wins, and the
+newest edit of a note wins. Playthroughs with the same name are combined; others are added. Syncing both ways
+leaves both devices identical.
+
+**Restore backup** (under Display & backups) is different: it replaces everything on this device with the file.
+
+### Hosting it (one-time)
+
+The repository includes a GitHub Pages workflow (`.github/workflows/vice-files-pages.yml`) that publishes this
+folder whenever it changes on `main`:
+
+1. Merge this branch into `main`.
+2. On GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. Run the **Vice Files on Pages** workflow (Actions tab) or push a change. The app appears at
+   `https://<owner>.github.io/<repo>/`.
+
+If the address is different (another account, a custom domain), change `meta.appUrl` in `js/data.js` so the
+single-file copy links to it. Any static HTTPS host works too: drag this folder onto Netlify Drop or Cloudflare
+Pages. Service workers need HTTPS (or `localhost`); to try it locally run `python3 -m http.server` in this folder
+and open `http://localhost:8000`.
+
+### Single-file copy
+
+`dist/leonida-vice-files.html` is the whole app in one file (about 1.3 MB): open it in any browser, from a
+desktop, a USB stick or the Files app. It works offline but can't be installed, and its progress is stored
+separately from the installed app's. Use **Send progress** / **Bring in progress** to move between them.
 
 ## What's inside
 
@@ -91,8 +132,13 @@ node tools/build-single.js
 | Progress, notes, journal, garage, challenges, settings, playthroughs | `localStorage` (`lvf.state.v1`) |
 | Imported data pack, offline map image | IndexedDB (`lvf` database) |
 
-**Export backup** downloads all playthroughs as JSON. **Import backup** restores them. Backups don't include the
-data pack or the map image; keep those files yourself.
+**Send progress** / **Export backup** save all playthroughs as JSON. **Bring in progress** merges a file into this
+device; **Restore backup** replaces this device's data with it. Backups don't include the data pack or the map
+image; keep those files yourself.
+
+An installed app asks the browser to keep its storage ("persistent storage"), so it isn't cleared when the device
+runs low on space. Safari may still clear data of sites you haven't opened for weeks unless the app is on the Home
+Screen, so install it and keep a recent progress file.
 
 ## Development
 
@@ -107,13 +153,15 @@ js/gta6-data.js         generated GTA 6 missions, collectibles and 100% checklis
 js/store.js             persistence, data-pack merge, backups
 js/app.js               router, drawer, sheet, helpers
 js/views-*.js           screens
-sw.js                   offline cache (bump CACHE when files change)
-manifest.webmanifest    install metadata
-tools/build-single.js   builds dist/leonida-vice-files.html
+sw.js                   offline cache (cache name stamped by the build)
+manifest.webmanifest    install metadata: icons, shortcuts, screenshots
+tools/build-single.js   builds dist/leonida-vice-files.html and stamps sw.js
 tools/make-icons.js     renders PNG icons from icons/icon.svg (needs Playwright)
+tools/make-screens.js   renders the install-dialog screenshots in icons/screens/ (needs Playwright)
 ```
 
-After changing anything, rebuild the single file and bump `CACHE` in `sw.js`:
+After changing anything, run the build. It rebuilds the single file and sets `CACHE` in `sw.js` to a hash of the
+app files, so installed copies pick up the new version:
 
 ```sh
 node tools/build-single.js

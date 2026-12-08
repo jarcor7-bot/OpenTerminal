@@ -98,7 +98,7 @@
       },
       dashDel: function (el) {
         var p = store.prog();
-        p.dashboard = p.dashboard.filter(function (r) { return r.id !== el.getAttribute("data-id"); });
+        p.dashboard = p.dashboard.filter(function (r) { return r.id !== el.getAttribute("data-id"); }); store.forget(el.getAttribute("data-id"));
         store.save(); ui.render({ keepScroll: true });
       }
     },
@@ -308,7 +308,7 @@
       chReopen: function (el) { var r = ensureRec(el.getAttribute("data-id")); delete r.done; r.status = "active"; store.save(); ui.render({ keepScroll: true }); },
       chReset: function (el) {
         if (!window.confirm("Reset this challenge's steps and debrief?")) return;
-        delete store.prog().challenges[el.getAttribute("data-id")]; store.save(); ui.render({ keepScroll: true });
+        delete store.prog().challenges[el.getAttribute("data-id")]; store.forget(el.getAttribute("data-id")); store.save(); ui.render({ keepScroll: true });
       },
       chPlan: function (el) { ui.toast(addChallengeToPlanner(el.getAttribute("data-id")) ? "Added to the session planner" : "Already in the planner"); }
     },
@@ -359,7 +359,7 @@
       },
       jDelete: function (el) {
         if (!window.confirm("Delete this journal entry?")) return;
-        var p = store.prog(); p.journal = p.journal.filter(function (x) { return x.id !== el.getAttribute("data-id"); });
+        var p = store.prog(); p.journal = p.journal.filter(function (x) { return x.id !== el.getAttribute("data-id"); }); store.forget(el.getAttribute("data-id"));
         store.save(); ui.closeSheet(); ui.refreshResults();
       }
     },
@@ -411,7 +411,7 @@
       },
       gDelete: function (el) {
         if (!window.confirm("Remove this vehicle from your garage?")) return;
-        var p = store.prog(); p.garage = p.garage.filter(function (x) { return x.id !== el.getAttribute("data-id"); });
+        var p = store.prog(); p.garage = p.garage.filter(function (x) { return x.id !== el.getAttribute("data-id"); }); store.forget(el.getAttribute("data-id"));
         store.save(); ui.closeSheet(); ui.refreshResults();
       }
     },

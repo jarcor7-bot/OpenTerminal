@@ -80,8 +80,7 @@
   LVF.shared.act.sheetStar = function (el) { var id = el.getAttribute("data-id"); store.setStar(id, !store.isStar(id)); openItem(id); };
   LVF.shared.input.itemNote = function (el) {
     var id = el.getAttribute("data-id"), v = el.value;
-    if (v.trim()) store.prog().notes[id] = v; else delete store.prog().notes[id];
-    store.save();
+    store.setNote("notes", id, v);
   };
   LVF.shared.itemRow = itemRow;
   LVF.shared.openItem = openItem;
@@ -454,7 +453,7 @@
       },
       pinDelete: function (el) {
         var id = el.getAttribute("data-id"), p = store.prog();
-        p.pins = p.pins.filter(function (x) { return x.id !== id; });
+        p.pins = p.pins.filter(function (x) { return x.id !== id; }); store.forget(id);
         store.save(); ui.closeSheet();
       }
     },

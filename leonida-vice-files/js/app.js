@@ -23,6 +23,7 @@
   function toast(msg) {
     var el = document.getElementById("toast");
     el.textContent = msg;
+    el.classList.remove("sticky");
     el.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2200);
@@ -37,6 +38,22 @@
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
+  /* Hand a JSON file to the system share sheet (AirDrop, Files, Messages, mail…) where the
+     browser can share files; otherwise download it. Resolves "shared", "downloaded" or "cancelled". */
+  function shareFile(filename, obj, title) {
+    var text = JSON.stringify(obj, null, 2);
+    var file = null;
+    try { file = new File([text], filename, { type: "application/json" }); } catch (e) { file = null; }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      return navigator.share({ files: [file], title: title || filename }).then(function () { return "shared"; }, function (e) {
+        if (e && e.name === "AbortError") return "cancelled";
+        download(filename, obj); return "downloaded";
+      });
+    }
+    download(filename, obj);
+    return Promise.resolve("downloaded");
+  }
+
   function pickFile(accept, asDataUrl) {
     return new Promise(function (resolve, reject) {
       var input = document.createElement("input");
@@ -144,7 +161,7 @@
       "<h4>Collections</h4>" + d.collections.filter(function (col) { return !col.group; }).map(function (col) { return link("col/" + col.id, col.name); }).join("") +
       "<h4>Reference</h4>" + d.collections.filter(function (col) { return col.group === "reference"; }).map(function (col) { return link("col/" + col.id, col.name); }).join("") +
       link("bios", "Character bios") + link("profiles", "Criminal profiles") + link("map", "Offline map") +
-      link("guide", "Guide & toolkit") + link("settings", "Display & backups");
+      link("guide", "Guide & toolkit") + link("devices", LVF.pwa && LVF.pwa.standalone() ? "Sync devices" : "Install & sync") + link("settings", "Display & backups");
     document.getElementById("nav").innerHTML = html;
     renderSaveStatus();
   }
@@ -259,7 +276,7 @@
   LVF.views = LVF.views || {};
   LVF.ui = {
     esc: esc, hash: hash, fmtTime: fmtTime, fmtDate: fmtDate, n: n, pct: pct, safeImg: safeImg,
-    toast: toast, download: download, pickFile: pickFile, cardArt: cardArt, portrait: portrait,
+    toast: toast, notify: notify, download: download, shareFile: shareFile, pickFile: pickFile, cardArt: cardArt, portrait: portrait,
     openSheet: openSheet, closeSheet: closeSheet, render: render, refreshResults: refreshResults,
     renderDrawer: renderDrawer, go: go, currentRoute: currentRoute, applySettings: applySettings
   };
@@ -275,9 +292,75 @@
       console.error(e);
       document.getElementById("boot").textContent = "Could not start: " + e.message;
     });
-    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
-      navigator.serviceWorker.register("sw.js").catch(function (e) { console.warn("Service worker not registered", e); });
+    pwa.start();
+  }
+
+  /* ---------------- Installable app (PWA) ----------------
+     Chrome and Edge (Windows, Mac, Android) fire beforeinstallprompt: we keep it for the
+     Install button. Safari on iPhone/iPad (Share > Add to Home Screen) and on Mac
+     (File > Add to Dock) have no prompt, so the Install & sync screen shows those steps. */
+  var pwa = {
+    prompt: null,
+    hosted: /^https?:$/.test(location.protocol),
+    standalone: function () {
+      return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+    },
+    platform: function () {
+      var ua = navigator.userAgent, touchMac = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+      if (/iPhone|iPod/.test(ua)) return "iphone";
+      if (/iPad/.test(ua) || touchMac) return "ipad";
+      if (/Android/.test(ua)) return "android";
+      var safari = /Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR|Firefox/.test(ua);
+      if (/Mac/.test(ua)) return safari ? "mac-safari" : /Firefox/.test(ua) ? "mac-firefox" : "mac-chromium";
+      if (/Windows/.test(ua)) return /Firefox/.test(ua) ? "win-firefox" : "win-chromium";
+      return "other";
+    },
+    install: function () {
+      if (!pwa.prompt) return Promise.resolve(false);
+      var p = pwa.prompt; pwa.prompt = null;
+      p.prompt();
+      return p.userChoice.then(function (c) { return c && c.outcome === "accepted"; });
+    },
+    keepData: function () {
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+    },
+    start: function () {
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault(); pwa.prompt = e;
+        if (currentRoute().name === "devices") render({ keepScroll: true });
+      });
+      window.addEventListener("appinstalled", function () {
+        pwa.prompt = null; pwa.keepData();
+        toast("Installed. Open Vice Files from your apps.");
+        if (currentRoute().name === "devices") render({ keepScroll: true });
+      });
+      // An installed app gets the strongest storage promise the browser offers.
+      if (pwa.standalone()) pwa.keepData();
+      if (!("serviceWorker" in navigator) || !pwa.hosted) return;
+      var hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
+        // Check for a new version whenever the app comes back to the foreground.
+        document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") reg.update().catch(function () {}); });
+      }).catch(function (e) { console.warn("Service worker not registered", e); });
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (!hadController) { hadController = true; return; } // first install, nothing to refresh
+        notify("A new version of Vice Files is ready.", "Reload", function () { location.reload(); });
+      });
     }
+  };
+  LVF.pwa = pwa;
+
+  /* A toast that stays until tapped, with one action. */
+  function notify(msg, label, fn) {
+    var el = document.getElementById("toast");
+    clearTimeout(toastTimer);
+    el.innerHTML = "";
+    el.appendChild(document.createTextNode(msg + " "));
+    var b = document.createElement("button");
+    b.className = "toast-btn"; b.type = "button"; b.textContent = label;
+    b.addEventListener("click", function () { el.classList.remove("show", "sticky"); fn(); });
+    el.appendChild(b);
+    el.classList.add("show", "sticky");
   }
   LVF.boot = boot; // called from index.html once every view script has loaded
 })();
