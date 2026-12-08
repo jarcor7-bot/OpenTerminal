@@ -549,6 +549,23 @@
       p.prompt();
       return p.userChoice.then(function (c) { return c && c.outcome === "accepted"; });
     },
+    /* The installed version's id (the service worker cache name), or "" when not installed. */
+    version: function () {
+      var c = navigator.serviceWorker && navigator.serviceWorker.controller;
+      if (!c || !window.MessageChannel) return Promise.resolve("");
+      return new Promise(function (resolve) {
+        var ch = new MessageChannel(), t = setTimeout(function () { resolve(""); }, 1500);
+        ch.port1.onmessage = function (e) { clearTimeout(t); resolve(String(e.data || "").replace(/^lvf-/, "")); };
+        c.postMessage("version", [ch.port2]);
+      });
+    },
+    /* Asks the server for a newer version. Resolves "updating", "latest" or "offline". */
+    checkUpdate: function () {
+      if (!pwa.reg) return Promise.resolve("offline");
+      return pwa.reg.update().then(function () {
+        return pwa.reg.installing || pwa.reg.waiting ? "updating" : "latest";
+      }, function () { return "offline"; });
+    },
     keepData: function () {
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
     },
@@ -565,13 +582,21 @@
       // An installed app gets the strongest storage promise the browser offers.
       if (pwa.standalone()) pwa.keepData();
       if (!("serviceWorker" in navigator) || !pwa.hosted) return;
-      var hadController = !!navigator.serviceWorker.controller;
+      var hadController = !!navigator.serviceWorker.controller, updated = false;
       navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
-        // Check for a new version whenever the app comes back to the foreground.
-        document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") reg.update().catch(function () {}); });
+        pwa.reg = reg;
+        // Check for a new version whenever the app comes back to the foreground. If one was
+        // installed while the app sat in the background, switch to it straight away.
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState !== "visible") return;
+          if (updated) { location.reload(); return; }
+          reg.update().catch(function () {});
+        });
       }).catch(function (e) { console.warn("Service worker not registered", e); });
       navigator.serviceWorker.addEventListener("controllerchange", function () {
         if (!hadController) { hadController = true; return; } // first install, nothing to refresh
+        updated = true;
+        if (document.visibilityState !== "visible") return; // reloads when the app is next opened
         notify("A new version of Vice Files is ready.", "Reload", function () { location.reload(); });
       });
     }

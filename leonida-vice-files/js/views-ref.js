@@ -319,7 +319,9 @@
       var last = [];
       if (st.lastExport) last.push("Last sent from this device: " + ui.fmtDate(st.lastExport) + ", " + ui.fmtTime(st.lastExport));
       if (st.lastMerge) last.push("Last brought in from " + esc(st.lastMerge.from) + ": " + ui.fmtDate(st.lastMerge.at) + ", " + ui.fmtTime(st.lastMerge.at));
-      return '<div class="section-title" style="margin-top:0">Install on this device</div><div class="card">' + install + "</div>" +
+      var ver = pwa.hosted && "serviceWorker" in navigator ? '<div class="row spread ver-row"><span class="note" style="margin:0">App version: <b id="appVersion">checking…</b></span>' +
+        '<button class="btn small" data-act="checkUpdate">Check for updates</button></div>' : "";
+      return '<div class="section-title" style="margin-top:0">Install on this device</div><div class="card">' + install + ver + "</div>" +
 
         '<div class="section-title">Move progress between devices</div><div class="card">' +
         '<p class="muted" style="margin-top:0">Each device keeps its own progress. To carry it across:</p>' +
@@ -336,8 +338,19 @@
         '<div class="row"><button class="btn small" data-act="persist">Ask the browser to keep this data</button>' +
         '<button class="btn small ghost" data-act="go" data-to="settings">Full backups &amp; restore</button></div></div>';
     },
-    after: function (root) { LVF.views.settings.after(root); },
+    after: function (root) {
+      LVF.views.settings.after(root);
+      var v = root.querySelector("#appVersion");
+      if (v) LVF.pwa.version().then(function (x) { v.textContent = x || "not installed yet"; });
+    },
     act: {
+      checkUpdate: function (el) {
+        el.disabled = true; el.textContent = "Checking…";
+        LVF.pwa.checkUpdate().then(function (r) {
+          el.disabled = false; el.textContent = "Check for updates";
+          ui.toast(r === "updating" ? "Downloading the new version…" : r === "latest" ? "You have the latest version" : "Can't reach the server. Try again when you're online.");
+        });
+      },
       installApp: function () {
         LVF.pwa.install().then(function (ok) { if (!ok) ui.toast("Not installed. You can install it any time from here."); ui.render({ keepScroll: true }); });
       },

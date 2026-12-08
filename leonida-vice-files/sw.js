@@ -1,5 +1,5 @@
 /* Leonida Vice Files service worker: cache the whole app on install, serve it offline. */
-var CACHE = "lvf-7ec5158f96"; // stamped by tools/build-single.js from a hash of ASSETS
+var CACHE = "lvf-68c59f93f5"; // stamped by tools/build-single.js from a hash of ASSETS
 var ASSETS = [
   "./", "index.html", "manifest.webmanifest",
   "css/app.css", "fonts/anton.woff2",
@@ -17,11 +17,14 @@ Object.keys(self.LVF_ART || {}).forEach(function (k) {
   self.LVF_ART[k].forEach(function (slug, i) { ART.push("art/" + slug + "-s.webp"); if (k === "home" && i === 0) ART.push("art/" + slug + "-l.webp"); });
 });
 
+/* Always fetch fresh copies from the server when installing: the host lets browsers reuse files
+   for a few minutes, and a reused (older) file must never be saved as part of a new version. */
+function fresh(u) { return new Request(u, { cache: "reload" }); }
 self.addEventListener("install", function (e) {
   e.waitUntil(Promise.all([
-    caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }),
+    caches.open(CACHE).then(function (c) { return c.addAll(ASSETS.map(fresh)); }),
     caches.open(ART_CACHE).then(function (c) {
-      return Promise.all(ART.map(function (u) { return c.match(u).then(function (hit) { return hit || c.add(u); }); }));
+      return Promise.all(ART.map(function (u) { return c.match(u).then(function (hit) { return hit || c.add(fresh(u)); }); }));
     })
   ]).then(function () { return self.skipWaiting(); }));
 });
@@ -30,6 +33,10 @@ self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
     return Promise.all(keys.filter(function (k) { return k !== CACHE && k !== ART_CACHE; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
+});
+
+self.addEventListener("message", function (e) {
+  if (e.data === "version" && e.ports && e.ports[0]) e.ports[0].postMessage(CACHE);
 });
 
 /* Cache first, then network; anything fetched from this origin is added to the cache

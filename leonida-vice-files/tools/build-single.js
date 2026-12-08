@@ -35,6 +35,7 @@ let sw = fs.readFileSync(swPath, "utf8");
 const assets = JSON.parse(sw.match(/var ASSETS = (\[[\s\S]*?\]);/)[1].replace(/'/g, '"'));
 const hash = require("crypto").createHash("sha256");
 for (const a of assets) if (a !== "./") hash.update(fs.readFileSync(path.join(root, a)));
+hash.update(sw.replace(/var CACHE = "[^"]*";/, "")); // the worker's own code counts too
 const version = "lvf-" + hash.digest("hex").slice(0, 10);
 sw = sw.replace(/var CACHE = "[^"]*";/, `var CACHE = "${version}";`);
 fs.writeFileSync(swPath, sw);

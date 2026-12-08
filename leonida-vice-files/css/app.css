@@ -467,3 +467,4 @@ html.lb-on { overflow: hidden; }
 .screen-ref details { margin-top: 6px; }
 .screen-ref summary { cursor: pointer; color: var(--peach); font-weight: 600; font-size: .9rem; }
 .screen-ref details p { margin: 6px 0 0; color: var(--text); font-size: .95rem; }
+.ver-row { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); gap: 10px; }
