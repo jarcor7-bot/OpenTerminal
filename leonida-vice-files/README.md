@@ -71,6 +71,15 @@ separately from the installed app's. Use **Send progress** / **Bring in progress
 | Leonida | People & places (official screenshots of every lead, contact and region, chapter-aware contact notes), Gallery, Criminal profiles, Location atlas (5,167 places), Offline map (your own map image with pan/zoom and custom pins), Guide & toolkit |
 | Yours | My screenshots on any collectible, person or place, My garage, Journal, Playthroughs (several on one device) |
 
+**Screen heists** (Custom challenges → 🎬 Screen heists, or Plan & track → Screen heists) is an optional section of 22
+roleplay challenges based on famous film and TV robberies: Getaway Drivers (Baby Driver, Drive, The Italian Job, Gone
+in 60 Seconds), Bank Jobs (Point Break, The Dark Knight, Hell or High Water, Heat, Dog Day Afternoon), Big Scores
+(Ocean's Eleven, Fast Five, Logan Lucky, The Town, Inside Man, Reservoir Dogs), Sunshine State (Bad Boys, Spring
+Breakers, Out of Sight) and TV Heists (Breaking Bad "Dead Freight" and "Live Free or Die", Money Heist Part 1, Lupin
+Part 1). Each names the film or episode and the scene it recreates, with a short spoiler-folded summary written for
+this app, then a brief and steps set in Leonida. They live in `campaigns` in `js/data.js` with `section: "screen"` and a
+`screen` block (`title`, `year`, `kind`, `ref`, `scene`), so a data pack can add more.
+
 The menu folds into Story, Activities, Collectibles, Plan & track, Leonida and App & data. The bottom bar on phones
 has Home, All collections, Leonida (people & places), Gallery and Menu.
 

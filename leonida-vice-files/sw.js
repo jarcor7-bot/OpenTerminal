@@ -1,5 +1,5 @@
 /* Leonida Vice Files service worker: cache the whole app on install, serve it offline. */
-var CACHE = "lvf-14f6a97fd2"; // stamped by tools/build-single.js from a hash of ASSETS
+var CACHE = "lvf-7ec5158f96"; // stamped by tools/build-single.js from a hash of ASSETS
 var ASSETS = [
   "./", "index.html", "manifest.webmanifest",
   "css/app.css", "fonts/anton.woff2",

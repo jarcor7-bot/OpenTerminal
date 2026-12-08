@@ -2902,7 +2902,7 @@ var lead = ui.artList("home")[0];
           '<button role="tab" aria-selected="' + (chUI.section === "screen") + '" class="' + (chUI.section === "screen" ? "on" : "") + '" data-act="chSection" data-id="screen">🎬 Screen heists</button></div>' : "") +
         '<div class="intro" style="margin-top:14px">' + intro + "</div>" +
         '<div class="chips" id="chChips">' + chips + "</div>" +
-        '<div class="row filters"><input class="input" type="search" data-in="chSearch" value="' + esc(chUI.q) + '" placeholder="' + (chUI.section === "screen" ? "Search films (chUI.section === "screen" ? "Search challenges, films, shows" : "Search challenges") shows" : "Search") + '" aria-label="Search challenges" style="flex:2;min-width:160px">' +
+        '<div class="row filters"><input class="input" type="search" data-in="chSearch" value="' + esc(chUI.q) + '" placeholder="' + (chUI.section === "screen" ? "Search films &amp; shows" : "Search") + '" aria-label="Search challenges" style="flex:2;min-width:160px">' +
         '<select class="input" data-in="chShow" aria-label="Show" style="flex:1;min-width:140px">' +
         [["all", "All challenges"], ["new", "Not started"], ["active", "In progress"], ["done", "Completed"]].map(function (o) { return '<option value="' + o[0] + '"' + (chUI.show === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") +
         "</select></div>" +
