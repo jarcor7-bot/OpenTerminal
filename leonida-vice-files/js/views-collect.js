@@ -402,12 +402,14 @@
     if (focus) { center(focus.x, focus.y, Math.max(2, v.s * 3)); wrap.scrollIntoView({ block: "center" }); }
   }
   function addPin(x, y) {
-    var label = window.prompt("Name this pin");
-    if (label === null) return;
-    store.prog().pins.push({ id: store.uid("pin"), x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, label: label.trim() || "My pin" });
-    store.save();
-    document.getElementById("pins").innerHTML = pinsHtml();
-    ui.toast("Pin added");
+    ui.ask("Name this pin", "").then(function (label) {
+      if (label === null) return;
+      store.prog().pins.push({ id: store.uid("pin"), x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, label: label.trim() || "My pin" });
+      store.save();
+      var el = document.getElementById("pins");
+      if (el) el.innerHTML = pinsHtml();
+      ui.toast("Pin added");
+    });
   }
 
   LVF.views.map = {

@@ -134,7 +134,7 @@
      Small pictures (480x270) are saved for offline use when the app installs; large ones
      (1600x900) as they are viewed. The single-file copy loads them from the hosted app. */
   var ART_CREDIT = "Official screenshot · © Rockstar Games";
-  function artBase() { return pwa.hosted ? "" : ((store.data && store.data.meta && store.data.meta.appUrl) || ""); }
+  function artBase() { return pwa.hosted || pwa.desktop ? "" : ((store.data && store.data.meta && store.data.meta.appUrl) || ""); }
   function artUrl(slug, size) { return artBase() + "art/" + slug + "-" + (size || "s") + ".webp"; }
   function artList(key) { return (window.LVF_ART && window.LVF_ART[key]) || []; }
   function artLabel(key) {
@@ -293,6 +293,29 @@
     var fn = sheetOnClose; sheetOnClose = null;
     if (fn) fn();
   }
+
+  /* A small "type a name" dialog in the app's own sheet. Resolves the text, or null when
+     cancelled. (window.prompt isn't available in the Windows app, so nothing uses it.) */
+  var askDone = null;
+  function ask(label, value) {
+    return new Promise(function (resolve) {
+      askDone = resolve;
+      openSheet('<form class="ask" data-ask><h2 style="margin-top:0">' + esc(label) + '</h2>' +
+        '<input class="input" name="ask" value="' + esc(value || "") + '" autocomplete="off">' +
+        '<div class="row" style="margin-top:14px"><button class="btn primary" type="submit">OK</button>' +
+        '<button class="btn ghost" type="button" data-act="closeSheet">Cancel</button></div></form>',
+        function () { var f = askDone; askDone = null; if (f) f(null); });
+      var input = document.querySelector("#sheet [name=ask]");
+      if (input) { input.focus(); input.select(); }
+    });
+  }
+  document.addEventListener("submit", function (ev) {
+    if (!ev.target.matches("[data-ask]")) return;
+    ev.preventDefault();
+    var f = askDone, v = ev.target.querySelector("[name=ask]").value;
+    askDone = null; closeSheet();
+    if (f) f(v);
+  });
 
   /* ---------------- Drawer ---------------- */
   function navCounts() {
@@ -508,7 +531,7 @@
   LVF.ui = {
     esc: esc, hash: hash, fmtTime: fmtTime, fmtDate: fmtDate, n: n, pct: pct, safeImg: safeImg,
     toast: toast, notify: notify, download: download, shareFile: shareFile, pickFile: pickFile, cardArt: cardArt, portrait: portrait,
-    openSheet: openSheet, closeSheet: closeSheet, render: render, refreshResults: refreshResults,
+    openSheet: openSheet, closeSheet: closeSheet, ask: ask, render: render, refreshResults: refreshResults,
     artUrl: artUrl, artList: artList, artLabel: artLabel, artImg: artImg, artBanner: artBanner, artStrip: artStrip, openArt: openArt, ART_CREDIT: ART_CREDIT,
     photoStrip: photoStrip, hydratePhotos: hydratePhotos, subjectLabel: subjectLabel, openPhotos: openPhotos, lightbox: lightbox, compressImage: compressImage,
     renderDrawer: renderDrawer, go: go, currentRoute: currentRoute, applySettings: applySettings
@@ -535,6 +558,7 @@
   var pwa = {
     prompt: null,
     hosted: /^https?:$/.test(location.protocol),
+    desktop: location.protocol === "app:", // the Windows program (see desktop/): every file is on this PC
     standalone: function () {
       return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
     },

@@ -26,6 +26,29 @@ button where the browser offers one. Firefox can't install web apps; it still ru
 Updates install themselves: when you're online the app checks for a new version each time it comes to the
 front, and shows **"A new version is ready · Reload"**.
 
+### Windows program
+
+There's also a normal Windows program with everything built in, pictures included, so it never needs the
+internet. Download it from **[Vice Files for Windows](https://github.com/jarcor7-bot/OpenTerminal/releases/tag/vice-files-windows)**:
+
+- **Leonida-Vice-Files-Setup.exe** installs it, with a Start menu and desktop shortcut.
+- **Leonida-Vice-Files-Portable.exe** runs straight away with no install and keeps your progress in a
+  "Vice Files data" folder beside it, so it can live on a USB stick.
+
+The program isn't code-signed, so the first time Windows may say "Windows protected your PC": click **More info**,
+then **Run anyway**. It keeps its own progress, separate from the website and your phone; use Install & sync →
+**Send progress** and **Bring in progress** to move it. It doesn't update itself: download the new release and run it,
+and your progress stays.
+
+The release is rebuilt by `.github/workflows/vice-files-windows.yml` on a Windows machine whenever the app changes
+on `main` (or by hand: Actions → Vice Files for Windows → Run workflow). The wrapper is in `desktop/`: Electron
+serves the app from a private `app://` address so storage works as it does on the website. To try it locally:
+
+```sh
+cd desktop && npm ci && npm start      # run it
+npm run dist                           # build the .exe files into desktop/out (on Windows)
+```
+
 ### Move progress between devices
 
 Each device keeps its own progress (there is no account or server). To carry it across, open **Install & sync**:
@@ -210,6 +233,7 @@ tools/build-single.js   builds dist/leonida-vice-files.html and stamps sw.js
 tools/make-icons.js     renders PNG icons from icons/icon.svg (needs Playwright)
 tools/make-screens.js   renders the install-dialog screenshots in icons/screens/ (needs Playwright)
 tools/make-art.py       resizes Rockstar's official screenshots into art/ and writes js/art.js
+desktop/                the Windows program (Electron): main.js, prepare.js copies the app in
 ```
 
 After changing anything, run the build. It rebuilds the single file and sets `CACHE` in `sw.js` to a hash of the

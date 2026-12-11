@@ -299,9 +299,13 @@
   LVF.views.devices = {
     head: function () { return { title: "Install & sync", sub: "Put Vice Files on your iPhone and computer, and carry your progress between them." }; },
     render: function () {
-      var pwa = LVF.pwa, st = store.state, plat = pwa.platform(), url = (store.data.meta || {}).appUrl;
+      var pwa = LVF.pwa, st = store.state, plat = pwa.platform(), url = (store.data.meta || {}).appUrl, win = (store.data.meta || {}).windowsUrl;
       var install;
-      if (pwa.standalone()) {
+      if (pwa.desktop) {
+        install = '<p style="margin-top:0"><span class="ok-badge">&#10003; Windows app</span></p>' +
+          '<p class="muted">Everything is on this PC, pictures included, so it never needs a connection. Your progress is saved in this app, separate from any browser.</p>' +
+          (win ? '<p class="note">New versions: download the latest from <a href="' + esc(win) + '" target="_blank" rel="noopener">Vice Files for Windows</a> and run it. Your progress stays.</p>' : "");
+      } else if (pwa.standalone()) {
         install = '<p style="margin-top:0"><span class="ok-badge">&#10003; Installed on this device</span></p>' +
           '<p class="muted">It opens from your home screen, Dock or Start menu, works with no connection, and picks up new versions by itself when you\'re online.</p>';
       } else if (!pwa.hosted) {
@@ -315,6 +319,9 @@
       } else {
         install = '<p class="muted" style="margin-top:0">Install it like a normal app: its own icon and window, and it works with no connection.</p>' +
           '<ol class="install-steps">' + (INSTALL_STEPS[plat] || INSTALL_STEPS.other).map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>";
+      }
+      if (win && !pwa.desktop && /^win/.test(plat)) {
+        install += '<p class="note" style="margin-bottom:0">Prefer a normal Windows program? <a href="' + esc(win) + '" target="_blank" rel="noopener">Download Vice Files for Windows</a>: an installer, or a portable .exe that runs from a USB stick. Everything is built in, pictures too.</p>';
       }
       var last = [];
       if (st.lastExport) last.push("Last sent from this device: " + ui.fmtDate(st.lastExport) + ", " + ui.fmtTime(st.lastExport));

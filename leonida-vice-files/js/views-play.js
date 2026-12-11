@@ -509,9 +509,10 @@ var lead = ui.artList("home")[0];
       },
       pfSwitch: function (el) { store.state.active = el.getAttribute("data-id"); store.save(true); ui.toast("Switched to " + store.profile().name); ui.render({ keepScroll: true }); },
       pfNew: function () {
-        var name = window.prompt("Name for the new playthrough", "Playthrough " + (Object.keys(store.state.profiles).length + 1));
-        if (name === null) return;
-        store.addProfile(name.trim() || "New playthrough"); ui.toast("New playthrough started"); ui.render({ keepScroll: true });
+        ui.ask("Name for the new playthrough", "Playthrough " + (Object.keys(store.state.profiles).length + 1)).then(function (name) {
+          if (name === null) return;
+          store.addProfile(name.trim() || "New playthrough"); ui.toast("New playthrough started"); ui.render({ keepScroll: true });
+        });
       },
       pfDelete: function (el) {
         var pr = store.state.profiles[el.getAttribute("data-id")];
