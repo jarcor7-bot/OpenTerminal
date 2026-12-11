@@ -68,8 +68,22 @@ separately from the installed app's. Use **Send progress** / **Bring in progress
 |---|---|
 | Your playthrough | Completion dashboard (the full 100% checklist, filled from your ticks), Story missions, Side missions, Next trip & starred, Session planner, Custom challenges, Playthrough journal |
 | Collections | Robberies & tools, Weapons, Card album, Stunts & sports, Side activities, Challenges, Cocaine Flamingos, WAiNK scans, Styles & watches, Underwater & treasure, Reading & Book Swaps, Meditations, Unique playlists, Vehicle scans, Animals, Street art, Meteorites. Each has search, set/status/area filters, sorting, chapter gating, stars, notes and per-set progress |
-| Leonida | People & places (official screenshots of every lead, contact and region, chapter-aware contact notes), Gallery, Criminal profiles, Location atlas (5,167 places), Offline map (your own map image with pan/zoom and custom pins), Guide & toolkit |
+| Leonida | People & places (official screenshots of every lead, contact and region, chapter-aware contact notes), Gallery, Criminal profiles, Location atlas (5,167 places), Offline map (a built-in outline of Leonida with a pin for every positioned entry, pan/zoom, custom pins, or your own map image), Guide & toolkit |
 | Yours | My screenshots on any collectible, person or place, My garage, Journal, Playthroughs (several on one device) |
+
+**Where to find things.** About 1,000 collectibles (cards, weapon variants, stunts, WAiNK scans, street art,
+robbery targets, meteorites and more) and all 5,167 atlas places carry a position from the community map. Each of
+those entries shows a **Where** line such as "About 80 m north of Globe Oil Food Center - Hamlet", worked out from the
+nearest named place, and a **Show on map** button. Side activities also lists Bret's nine **Legendary hunts** with
+his clue, the payout and a tip.
+
+**Leonida life** (Custom challenges → 🌴 Leonida life, or Plan & track → Leonida life) is an optional section of 37
+challenges for living in the world rather than racing through it: Bret's Hunting Club (hunting spots, Pristine pelts,
+bow hunts, legendary animals), Saltwater Log (swims, wreck dives, Kenton's treasure), Gone Fishin' (hotspots),
+Ride or Die (Jason and Lucia as a couple: date night, meditating and training together, matching tattoos, a road trip),
+Local Life (routines, Book Swaps, golf, a week in the life) and Wild Leonida (Mount Kalaga, the Grassrivers, off-grid
+days). Challenges can carry a `where` line and `links` that open a set (`{ to: "col/atlas", set: "Hunting grounds" }`)
+or a named place on the map (`{ place: "Kalaga Lookout" }`).
 
 **Screen heists** (Custom challenges → 🎬 Screen heists, or Plan & track → Screen heists) is an optional section of 22
 roleplay challenges based on famous film and TV robberies: Getaway Drivers (Baby Driver, Drive, The Italian Job, Gone
@@ -140,7 +154,7 @@ a data pack can fill them in later by reusing the same id.
 Sources, compiled into `js/gta6-data.js` by the scripts in `tools/`:
 
 - [PowerPyx: GTA 6 Wiki & 100% Completion Checklist](https://www.powerpyx.com/gta-6-100-completion-checklist-guide/): weapons, robberies, stunts and sports, activities, challenges, flamingos, WAiNK, styles, underwater, reading, meditations, playlists, side missions, vehicles, animals, street art and the Los Santos Pounders cards
-- [GTA VI Landmarks Data](https://map.gtadb.org) by gtadb.org and contributors, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as adapted by [GTA6 Land](https://gta6land.com/en/map): the location atlas, meteorites, and map areas for weapon variants and robberies. Changes: category names translated to English, places grouped into a checklist, coordinates and real-world references left out.
+- [GTA VI Landmarks Data](https://map.gtadb.org) by gtadb.org and contributors, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as adapted by [GTA6 Land](https://gta6land.com/en/map): the location atlas, meteorites, and map areas for weapon variants and robberies. Changes: category names translated to English, places grouped into a checklist, game coordinates turned into map positions and "near …" directions, real-world references left out.
 - [Gfinity: All Collectible Cards Guide](https://www.gfinityesports.com/article/gta-6-all-collectible-cards-guide-sets-locations-100-rules): 17 card sets, 456 cards
 - [Gfinity: Complete Mission List](https://www.gfinityesports.com/article/gta-6-complete-mission-list-and-story-recap): mission names and chapters only
 - [The Big Lead: GTA 6 collectibles guide](https://www.thebiglead.com/gta-6-collectibles-guide-cards-styles-meteorite-chunks-landmark-scans/): card locations cross-check

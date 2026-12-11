@@ -223,7 +223,8 @@
         base = Object.assign({}, base, {
           collections: window.LVF_GTA6.collections,
           dashboard: window.LVF_GTA6.dashboard,
-          sources: window.LVF_GTA6.sources
+          sources: window.LVF_GTA6.sources,
+          map: window.LVF_GTA6.map
         });
       }
       data = prepare(mergeData(base, pack));

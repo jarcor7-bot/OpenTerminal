@@ -20,7 +20,7 @@
     var art = c && c.thumb === "card" ? '<div class="thumb">' + ui.cardArt(it, c) + "</div>" :
       '<div class="badge-ico" aria-hidden="true">' + esc((c && c.icon) || "•") + "</div>";
     var sub1 = line([it.set, it.area]);
-    var sub2 = line([it.detail, it.place]);
+    var sub2 = line([it.detail, it.place]) || (it.near ? "📍 " + it.near : "");
     var extra = opts && opts.showCol && c ? '<div class="item-sub dim small">' + esc(c.name) + "</div>" : "";
     return '<div class="item' + (done ? " done" : "") + '" data-act="openItem" data-id="' + esc(it.id) + '">' +
       '<input type="checkbox" class="check" data-act="toggleDone" data-id="' + esc(it.id) + '"' + (done ? " checked" : "") + ' aria-label="Mark ' + esc(it.name) + ' done">' +
@@ -40,9 +40,8 @@
     if (!it) return;
     var c = colOf(it), done = store.isDone(id), star = store.isStar(id);
     var img = ui.safeImg(it.image);
-    var rows = [["Collection", c && c.name], [c && c.setLabel ? c.setLabel : "Set", it.set], ["Area", it.area], ["Place", it.place],
+    var rows = [["Collection", c && c.name], [c && c.setLabel ? c.setLabel : "Set", it.set], ["Area", it.area], ["Where", it.near], ["Place", it.place],
       ["Detail", it.detail], ["Colour", it.color || it.colour], [store.data.meta.chapterLabel || "Chapter", it.chapter],
-      ["Map", it.x != null && it.y != null ? Math.round(it.x) + ", " + Math.round(it.y) : ""],
       ["Source", sourceName(it.src || (c && c.sources && c.sources.length === 1 ? c.sources[0] : ""))]]
       .filter(function (r) { return r[1] != null && r[1] !== ""; });
     var html = '<div class="row" style="gap:14px;align-items:flex-start">' +
@@ -111,7 +110,7 @@
     if (st.status === "unlisted" && !isUnlisted(it)) return false;
     if (st.status === "missable" && (it.tags || []).indexOf("Missable") < 0) return false;
     if (words.length) {
-      var hay = [it.name, it.set, it.area, it.place, it.detail, it.notes, it.color, it.colour, (it.tags || []).join(" "), p.notes[it.id]].join(" ").toLowerCase();
+      var hay = [it.name, it.set, it.area, it.near, it.place, it.detail, it.notes, it.color, it.colour, (it.tags || []).join(" "), p.notes[it.id]].join(" ").toLowerCase();
       for (var i = 0; i < words.length; i++) if (hay.indexOf(words[i]) < 0) return false;
     }
     return true;
@@ -143,6 +142,7 @@
     render: function (params) {
       var c = col(params[0]) || store.data.collections[0];
       var st = cs(c.id);
+      if (params[1] && c.items.some(function (it) { return it.set === params[1]; })) { st.set = params[1]; st.q = ""; } // col/<id>/<set> opens one set
       var others = store.data.collections.map(function (o) {
         return '<button class="chip' + (o.id === c.id ? " on" : "") + '" data-act="go" data-to="col/' + esc(o.id) + '">' + esc(o.name) + " " + store.colStats(o).done + "/" + o.items.length + "</button>";
       }).join("");
@@ -277,6 +277,7 @@
     var p = store.prog(), ch = store.profile().chapter, out = [];
     store.data.collections.forEach(function (c) {
       if (mapUI.filter !== "all" && mapUI.filter !== "star" && mapUI.filter !== c.id) return;
+      if (mapUI.filter === "all" && c.group === "reference") return; // the atlas has its own filter
       c.items.forEach(function (it) {
         if (it.x == null || it.y == null || isNaN(it.x) || isNaN(it.y)) return;
         if (it.chapter && it.chapter > ch) return;
@@ -287,11 +288,35 @@
     });
     return out;
   }
+  /* The built-in outline of Leonida: every place on the community map drawn as a faint dot,
+     with region names on top. It needs no picture, so it works offline everywhere. */
+  var baseMapCache = null;
+  function baseMapSvg() {
+    if (baseMapCache) return baseMapCache;
+    var m = store.data.map, d = "";
+    store.data.collections.forEach(function (c) {
+      if (c.group !== "reference") return;
+      c.items.forEach(function (it) { if (it.x != null) d += "M" + it.x + " " + it.y + "h0"; });
+    });
+    // Names are HTML, not SVG text, so they keep their size while the map zooms (like the pins).
+    // The first few are Leonida's main regions; the rest appear as you zoom in.
+    var labels = ((m && m.labels) || []).map(function (l, i) {
+      if (l.level !== 0 && l.level !== 1) return "";
+      var cls = i < 6 ? "main" : l.level === 0 ? "big" : "small";
+      return '<span class="map-label ' + cls + '" style="left:' + l.x + "%;top:" + l.y + '%"><b>' + esc(l.name) + "</b></span>";
+    }).join("");
+    baseMapCache = '<svg class="base-map" viewBox="0 0 100 100" aria-hidden="true"><path d="' + d + '"/></svg>' + labels;
+    return baseMapCache;
+  }
+
   function pinsHtml(focusId) {
     var p = store.prog(), html = "";
     if (mapUI.filter !== "mine") {
-      pinItems().forEach(function (it) {
-        var cls = p.done[it.id] ? " done" : p.star[it.id] ? " star" : "";
+      var list = pinItems(), small = list.length > 120;
+      var f = focusId && store.data.itemIndex[focusId];
+      if (f && f.x != null && list.indexOf(f) < 0) list.push(f); // the entry you came to see is always shown
+      list.forEach(function (it) {
+        var cls = (p.done[it.id] ? " done" : p.star[it.id] ? " star" : "") + (small && it.id !== focusId ? " dot" : "");
         html += '<button class="pin' + cls + (it.id === focusId ? " focus" : "") + '" style="left:' + it.x + "%;top:" + it.y + '%" data-act="openItem" data-id="' + esc(it.id) + '" title="' + esc(it.name) + '"><i></i></button>';
       });
     }
@@ -307,6 +332,8 @@
     function apply() {
       layer.style.transform = "translate(" + v.x + "px," + v.y + "px) scale(" + v.s + ")";
       layer.style.setProperty("--inv", String(1 / v.s));
+      wrap.classList.toggle("zoomed", v.s >= (v.fit || 1) * 1.8); // more place names as you zoom in
+      wrap.classList.toggle("zoomed2", v.s >= (v.fit || 1) * 4);
     }
     function fit() {
       var w = wrap.clientWidth;
@@ -315,6 +342,7 @@
       var ratio = img && img.naturalWidth ? img.naturalHeight / img.naturalWidth : 1;
       layer.style.height = w * ratio + "px";
       v.s = Math.min(1, wrap.clientHeight / (w * ratio)) || 1;
+      v.fit = v.s;
       v.x = (w - w * v.s) / 2; v.y = (wrap.clientHeight - w * ratio * v.s) / 2;
       apply();
     }
@@ -371,7 +399,7 @@
     mapUI.zoom = function (f) { zoomAt(f, wrap.clientWidth / 2, wrap.clientHeight / 2); };
     mapUI.fit = fit;
     fit();
-    if (focus) center(focus.x, focus.y, Math.max(2, v.s * 3));
+    if (focus) { center(focus.x, focus.y, Math.max(2, v.s * 3)); wrap.scrollIntoView({ block: "center" }); }
   }
   function addPin(x, y) {
     var label = window.prompt("Name this pin");
@@ -383,14 +411,16 @@
   }
 
   LVF.views.map = {
-    head: function () { return { title: "Offline map", sub: "Your own map image with pins for every positioned target. Stored on this device." }; },
+    head: function () { return { title: "Offline map", sub: "Where things are in Leonida, with your own pins. Works offline." }; },
     render: function () {
       var cols = store.data.collections;
       var positioned = 0, total = 0;
       cols.forEach(function (c) { c.items.forEach(function (it) { total++; if (it.x != null && it.y != null) positioned++; }); });
       return '<div class="grid2">' +
         '<label class="field"><span class="label">Show</span><select class="input" data-in="mapFilter">' +
-        [["all", "All positioned targets"], ["star", "Starred only"], ["mine", "My pins only"]].concat(cols.map(function (c) { return [c.id, c.name]; })).map(function (o) {
+        [["all", "All collectibles with a position"], ["star", "Starred only"], ["mine", "My pins only"]].concat(cols.filter(function (c) {
+          return c.items.some(function (it) { return it.x != null; });
+        }).map(function (c) { return [c.id, c.name]; })).map(function (o) {
           return '<option value="' + esc(o[0]) + '"' + (o[0] === mapUI.filter ? " selected" : "") + ">" + esc(o[1]) + "</option>";
         }).join("") + "</select></label>" +
         '<div class="field"><span class="label">Options</span><label class="inline-check" style="padding:12px 0"><input type="checkbox" class="check sm" data-in="mapHideDone"' + (mapUI.hideDone ? " checked" : "") + "> Hide done</label></div></div>" +
@@ -400,7 +430,9 @@
         '<div class="legend"><span><i style="background:var(--pink)"></i>To do</span><span><i style="background:var(--gold)"></i>Starred</span><span><i style="background:var(--ok)"></i>Done</span><span><i style="background:var(--lav)"></i>My pins</span></div>' +
         '<div class="row" style="margin-top:14px"><button class="btn' + (mapUI.addMode ? " primary" : "") + '" data-act="mapAddMode">' + (mapUI.addMode ? "Tap the map to drop a pin… (tap to stop)" : "＋ Add my own pin") + "</button>" +
         '<button class="btn" data-act="mapLoad">Load map image</button><button class="btn ghost" data-act="mapClear">Remove image</button></div>' +
-        '<p class="note">' + positioned + " of " + total + " loaded targets have a map position. Pins use x / y from 0 to 100 across the image, so any map picture you load lines up as long as the data pack used the same image.</p>";
+        '<p class="note">' + positioned.toLocaleString() + " of " + total.toLocaleString() + " entries have a map position, from the community GTA VI Landmarks map. " +
+        "The outline is drawn from those places, so it isn't the game's map: use it with the \"near…\" directions on each entry. " +
+        "A map picture you load yourself only lines up if it covers exactly the same area.</p>";
     },
     refresh: function () { var pins = document.getElementById("pins"); if (pins) pins.innerHTML = pinsHtml(); },
     after: function (root, params) {
@@ -423,8 +455,10 @@
           img.onerror = function () { setupPanZoom(wrap, layer, focus); };
           img.src = src;
         } else {
-          layer.querySelector("#mapImg").style.width = "100%";
-          layer.querySelector("#mapImg").style.height = "100%";
+          var holder = layer.querySelector("#mapImg");
+          holder.style.width = "100%"; holder.style.height = "100%";
+          holder.className = "map-fallback built-in";
+          holder.innerHTML = baseMapSvg();
           setupPanZoom(wrap, layer, focus);
         }
       });

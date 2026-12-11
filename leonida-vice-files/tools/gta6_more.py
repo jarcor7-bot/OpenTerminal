@@ -374,6 +374,23 @@ class Ctx:
                 labs.append(self.it(f"kitty-lab-{self.slug(group)}-{m.group(1)}", f"{group} lab #{m.group(1)}", "Kitty Litter Labs (Tyrone)",
                                     self.area(group, fallback="Vice City"), f"Reward {m.group(2)}.", chapter=3))
         items += labs
+        # Bret's legendary (Snapmatic) animals: where his clue points, what it pays, one tip.
+        for e in self.page("gta-6-all-unique-snapmatic-animal-locations-legendary-animals")["entries"]:
+            name = re.sub(r"\s*\(part of .*?\)", "", e.get("sub") or "").strip()
+            if not name:
+                continue
+            t = self.fix(e["text"])
+            clue = re.search(r"Clue:\s*(.+?)(?=\s*Reward:|$)", t)
+            pay = re.search(r"Reward:\s*(\$[\d,]+\s*-\s*\$[\d,]+)", t)
+            rest = re.sub(r"^.*?Reward:\s*\$[\d,]+\s*-\s*\$[\d,]+\s*", "", t)
+            tip = re.split(r"(?<=[.!?])\s+", rest)[0] if rest and rest != t else ""
+            where = clue.group(1).strip() if clue else ""
+            where = re.sub(r"^Bret (?:mentioned|said)(?: it)?\s*", "", where)
+            where = re.sub(r"^has been\s+", "", where)
+            where = where[:1].upper() + where[1:]
+            detail = " ".join(x for x in [("Bret's clue: " + where) if where else "", ("Pays " + pay.group(1).replace(" - ", "–") + ".") if pay else "", tip] if x)
+            items.append(self.it("legendary-" + self.slug(name), name.replace("Snapmatic ", "Legendary "), "Legendary hunts",
+                                 self.area(where, fallback=e.get("region") or "Leonida"), detail, tags=["Jason"], chapter=2))
         return items
 
     # ---------------------------------------------------------------- in-game challenges (80)
@@ -620,6 +637,16 @@ class Ctx:
             slug = f"gta-6-all-ahol-{pg}-scan-locations"
             label = {"tv": "TVs", "armchairs": "Armchairs"}.get(pg, pg.capitalize() + "s")
             out += self.numbered(slug, f"ahol-{pg}", f"Ahol: {label}")
+        for it in out:  # "Rockridge - on the rooftop of ..." is a place followed by directions
+            a = it.get("area") or ""
+            if " - " in a and len(a) > 40:
+                place, how = a.split(" - ", 1)
+                it["area"] = place.strip()
+                how = how.strip()
+                how = how[:1].upper() + how[1:]
+                if it.get("detail"):
+                    how = how.rstrip() + ("" if how.rstrip()[-1:] in ".!?" else ".") + " " + it["detail"]
+                it["detail"] = how
         return out
 
     # ---------------------------------------------------------------- map-data collections
@@ -630,7 +657,7 @@ class Ctx:
             name = self.fix(p[2])
             if area != "Leonida" and area.lower() not in name.lower():
                 name = f"{name} · {area}"
-            out.append({"id": "meteorite-" + hashlib.sha1(str(p[0]).encode()).hexdigest()[:10], "name": name, "area": area})
+            out.append({"id": "meteorite-" + hashlib.sha1(str(p[0]).encode()).hexdigest()[:10], "name": name, "area": area, "_pt": p[0]})
         return out
 
     def pounders(self):
@@ -651,10 +678,145 @@ class Ctx:
             kind = self.types[p[1]]
             label, _section = ATLAS_TYPES.get(kind, ("Other", "Places"))
             out.append({"id": "atlas-" + hashlib.sha1(str(p[0]).encode()).hexdigest()[:10], "name": self.fix(p[2]), "set": label,
-                        "area": self.point_area(p)})
+                        "area": self.point_area(p), "_pt": p[0]})
         ids = set()
         for i in out:
             while i["id"] in ids:
                 i["id"] += "-2"
             ids.add(i["id"])
         return out
+
+
+# ---------------------------------------------------------------------------- positions
+# Which map-point types can hold each collection's entries.
+LOCATE_TYPES = {
+    "cards": ["carta"], "weapons": ["arma-unica", "arma-suelta"],
+    "waink": ["waink", "destacado", "objeto-oculto"], "styles": ["reloj", "objeto-oculto", "waink"],
+    "reading": ["lectura"], "meditations": ["meditacion"], "street-art": ["arte-urbano"],
+    "underwater": ["tesoro", "objeto-oculto", "waink"],
+    "stunts": ["salto", "salto-base", "vuelo", "carrera", "carrera-dron", "baloncesto", "billar", "recreativa"],
+    "activities": ["tiro", "ocio", "deporte", "caza", "pesca"],
+    "robberies": ["operacion-ilegal", "banco", "joyeria", "prestamista", "cajero-remolcable"],
+}
+# Named places that make good reference points for "near ..." directions.
+NEAR_TYPES = {"destacado", "hotel", "naturaleza", "centro-comercial", "restaurante", "bar", "club", "gasolinera",
+              "super", "licoreria", "tienda", "concesionario", "aeropuerto", "puerto", "deporte", "gimnasio", "ocio",
+              "policia", "hospital", "bomberos", "prision", "banco", "industria", "tren", "metro", "ferry", "circuito",
+              "piso-franco", "garaje", "farmacia", "cafe", "comida-rapida", "ropa", "taller", "lavadero", "pintura"}
+DIRS = ["east", "northeast", "north", "northwest", "west", "southwest", "south", "southeast"]
+
+
+def _locate(self, collections):
+    import math
+    P = self.land["p"]
+    xs = [p[3] for p in P]; ys = [p[4] for p in P]
+    size = max(max(xs) - min(xs), max(ys) - min(ys)) * 1.06
+    x0 = (min(xs) + max(xs)) / 2 - size / 2
+    y1 = (min(ys) + max(ys)) / 2 + size / 2
+    self.map_frame = {"x0": round(x0, 1), "y1": round(y1, 1), "size": round(size, 1)}
+
+    def pct(p):
+        return round((p[3] - x0) / size * 100, 2), round((y1 - p[4]) / size * 100, 2)
+
+    refs = [p for p in P if self.types[p[1]] in NEAR_TYPES and not re.search(r"#\d|^(ATM|Bus|EV|Helipad)\b", p[2])]
+    seen_names = {}
+    for r in refs:
+        seen_names[self.norm(r[2])] = seen_names.get(self.norm(r[2]), 0) + 1
+    # A reference must be recognisable: unique on the map and more than one generic word.
+    refs = [r for r in refs if seen_names[self.norm(r[2])] == 1 and len(self.norm(r[2]).split()) > 1]
+
+    def near(p):
+        best, bd = None, 1e18
+        for r in refs:
+            if r is p:
+                continue
+            d = (r[3] - p[3]) ** 2 + (r[4] - p[4]) ** 2
+            if d < bd:
+                best, bd = r, d
+        if not best:
+            return None
+        d = math.sqrt(bd)
+        name = self.fix(best[2])
+        if d < 60:
+            return "At " + name
+        ang = math.degrees(math.atan2(p[4] - best[4], p[3] - best[3])) % 360
+        way = DIRS[int((ang + 22.5) // 45) % 8]
+        dist = f"{int(round(d, -1))} m" if d < 1000 else f"{d / 1000:.1f} km"
+        return f"About {dist} {way} of {name}"
+
+    def key(s):
+        s = self.norm(re.sub(r"\b(card|scan|location|luxury watch|book|magazine|comic|ahol street art|drone trial|stunt jump|knife flight|base jump)\b", " ", s, flags=re.I))
+        return " ".join(sorted(set(s.split())))
+
+    stats = {}
+    for c in collections:
+        cid = c["id"]
+        if cid in ("atlas", "meteorites"):
+            pts = {p[0]: p for p in P}
+            for it in c["items"]:
+                p = pts.get(it.pop("_pt", None))
+                if p:
+                    it["x"], it["y"] = pct(p)
+                    if cid == "meteorites":
+                        it["near"] = near(p)
+            continue
+        kinds = LOCATE_TYPES.get(cid)
+        if not kinds:
+            continue
+        cands = [p for p in P if self.types[p[1]] in kinds]
+        pkeys = {}
+        for p in cands:
+            pkeys[key(p[2])] = pkeys.get(key(p[2]), 0) + 1
+        names = {}
+        for it in c["items"]:
+            names[it["name"]] = names.get(it["name"], 0) + 1
+        scored = []
+        for i, it in enumerate(c["items"]):
+            if "Unlisted" in (it.get("tags") or []) or names[it["name"]] > 1:
+                continue
+            nm = re.sub(r"\s*·.*$", "", it["name"])
+            nm = re.sub(r"\s*\((?:card \d+|drone trial|Jason|Lucia)\)$", "", nm)
+            if cid == "street-art":
+                nm = re.sub(r"\s+-\s+.*$", "", nm)
+            k1 = key(((it.get("set") or "") + " " + nm) if cid == "cards" else nm)
+            if len(k1) < 4:
+                continue
+            for j, p in enumerate(cands):
+                if cid == "cards":
+                    variants = [p[2]]
+                else:
+                    inner = re.findall(r"\(([^)]*)\)", p[2])
+                    variants = [re.sub(r"\s*\([^)]*\)", "", p[2])] + inner
+                if pkeys[key(p[2])] > 1:
+                    continue  # the same name sits in several places: can't tell which one
+                k2s = [key(v) for v in variants if key(v)]
+                if not k2s:
+                    continue
+                r = max(difflib.SequenceMatcher(None, k1, k2).ratio() for k2 in k2s)
+                if r < 0.97:
+                    # A near-miss on the name must at least agree on the area.
+                    ia, pa = (it.get("area") or ""), self.point_area(p)
+                    if ia and not ia.endswith("County") and ia != "Leonida" and pa != "Leonida" and not pa.endswith("County") \
+                            and self.norm(ia) not in self.norm(pa) and self.norm(pa) not in self.norm(ia):
+                        continue
+                if r >= 0.86:
+                    scored.append((r, i, j))
+        scored.sort(reverse=True)
+        used_i, used_j = set(), set()
+        for r, i, j in scored:
+            if i in used_i or j in used_j:
+                continue
+            used_i.add(i); used_j.add(j)
+            it, p = c["items"][i], cands[j]
+            it["x"], it["y"] = pct(p)
+            it["near"] = near(p)
+        stats[cid] = (len(used_i), len(c["items"]))
+    for k, (a, b) in stats.items():
+        print(f"  positions {k:12s} {a:4d} / {b}")
+    labels = []
+    for z in self.land["zonas"]:
+        labels.append({"name": z[0], "x": round((z[1] - x0) / size * 100, 2), "y": round((y1 - z[2]) / size * 100, 2), "level": z[3]})
+    return {"frame": self.map_frame, "labels": labels}
+
+
+Ctx.locate = _locate

@@ -468,3 +468,18 @@ html.lb-on { overflow: hidden; }
 .screen-ref summary { cursor: pointer; color: var(--peach); font-weight: 600; font-size: .9rem; }
 .screen-ref details p { margin: 6px 0 0; color: var(--text); font-size: .95rem; }
 .ver-row { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); gap: 10px; }
+
+/* Built-in outline map */
+.map-fallback.built-in { background: radial-gradient(circle at 60% 40%, #1d1230, #0d0716); }
+.base-map { width: 100%; height: 100%; display: block; }
+.base-map path { stroke: #c9a7ff; stroke-opacity: .5; stroke-width: .42; stroke-linecap: round; fill: none; }
+.map-fallback.built-in { position: relative; }
+.map-label { position: absolute; width: 0; height: 0; transform: scale(var(--inv, 1)); transform-origin: 0 0; pointer-events: none; }
+.map-label b { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; color: #f6e7d6; opacity: .75; font-size: 11px; font-weight: 600; text-shadow: 0 1px 3px #0d0716, 0 0 6px #0d0716; }
+.map-label.main b, .map-label.big b { font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #ffc9a0; opacity: .85; }
+.map-label.main b { font-size: 14px; color: #ffd9b8; opacity: .95; }
+.map-wrap:not(.zoomed) .map-label.big, .map-wrap:not(.zoomed2) .map-label.small { display: none; }
+.pin.dot i { left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; transform: none; border-width: 1px; box-shadow: none; }
+.map-wrap.zoomed .pin.dot i { left: -4px; top: -4px; width: 8px; height: 8px; border-width: 1.5px; }
+.map-label { z-index: 2; }
+.ch-where { margin-top: 8px; font-size: 14px; color: var(--muted); }
